@@ -1,0 +1,103 @@
+{
+  "title": "Quick questions",
+  "concept": "Range sums",
+  "difficulty": "medium",
+  "story": "The teacher keeps asking: how much did seats 2 to 5 pay together? Adding again each time takes too long.",
+  "task": "Answer each range with the sum of its seats, without adding everything again.",
+  "hints": [
+    "First write the running totals under the seats, like in the last level.",
+    "The sum of seats 2 to 5 is the note under seat 5 minus the note under seat 1.",
+    "Answer range r with: note under its last seat − note under (its first seat − 1)."
+  ],
+  "lesson": {
+    "idea": "Sum from L to R = prefix[R] − prefix[L − 1]. Prepare once in O(n), then every question takes O(1).",
+    "time": "O(n + q)",
+    "spot": "Many questions about sums of parts, and the numbers never change. If they do change, you need a Fenwick or segment tree.",
+    "trap": "Subtracting prefix[L] instead of prefix[L − 1]. That throws away the first number of the range.",
+    "quiz": [
+      {
+        "q": "Prefix sums are 2, 7, 8, 12. What is the sum of positions 2 to 4?",
+        "options": ["10", "5", "12"],
+        "answer": 0,
+        "why": "12 − 2 = 10. Subtract the total before position 2."
+      },
+      {
+        "q": "n and q are both 200,000. How long do prefix sums take?",
+        "options": ["About 4 × 10¹⁰ steps", "About 400,000 steps"],
+        "answer": 1,
+        "why": "n steps to prepare and one per question: O(n + q)."
+      },
+      {
+        "q": "The numbers change between questions. Are prefix sums still a good choice?",
+        "options": ["Yes, always", "No, one change can alter all notes after it"],
+        "answer": 1,
+        "why": "A Fenwick tree handles changes and sums in O(log n) each."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "set", "change", "var", "math"],
+  "ops": ["reply", "note", "note_at", "number_at", "students", "ranges", "range_start", "range_end"],
+  "vars": ["i", "r", "total"],
+  "goal": { "type": "ranges" },
+  "tests": [
+    { "input": { "values": [3, 1, 4, 2, 5], "notes": true, "ranges": [[2, 5], [1, 3], [4, 4]] } },
+    { "input": { "values": [6, 2], "notes": true, "ranges": [[1, 2], [2, 2]] } },
+    {
+      "input": {
+        "values": [4, 8, 1, 3, 3, 7, 2, 5],
+        "notes": true,
+        "ranges": [[1, 8], [2, 8], [1, 7], [2, 7], [1, 6]]
+      },
+      "maxLooks": 28
+    },
+    { "input": { "values": [5, 5, 1, 9, 2], "notes": true, "ranges": [[1, 1], [5, 5], [1, 5]] } }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "call",
+          "call": "note",
+          "args": [
+            { "var": "i" },
+            {
+              "op": "+",
+              "a": { "call": "note_at", "args": [{ "op": "-", "a": { "var": "i" }, "b": 1 }] },
+              "b": { "call": "number_at", "args": [{ "var": "i" }] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "count",
+      "var": "r",
+      "from": 1,
+      "to": { "call": "ranges" },
+      "body": [
+        {
+          "do": "call",
+          "call": "reply",
+          "args": [
+            { "var": "r" },
+            {
+              "op": "-",
+              "a": { "call": "note_at", "args": [{ "call": "range_end", "args": [{ "var": "r" }] }] },
+              "b": {
+                "call": "note_at",
+                "args": [{ "op": "-", "a": { "call": "range_start", "args": [{ "var": "r" }] }, "b": 1 }]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 4, "steps": 102 },
+  "starter": []
+}

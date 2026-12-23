@@ -1,0 +1,73 @@
+{
+  "title": "Count the votes",
+  "concept": "Frequency count",
+  "difficulty": "medium",
+  "story": "Each student votes for a club by its number. The notes under the seats are used as the tally: note 1 for club 1, and so on.",
+  "task": "Under each seat, write how many students have that seat’s number.",
+  "hints": [
+    "A student with number 3 adds 1 to the note under seat 3.",
+    "Use “number at seat i” as the seat to write under.",
+    "Under seat (number at seat i), write: note under that seat + 1."
+  ],
+  "lesson": {
+    "idea": "Use the value itself as the position: count[value] goes up by 1. One walk along the list counts everything.",
+    "time": "O(n)",
+    "spot": "How often does each thing appear? Duplicates, anagrams, the most common value, or sorting small numbers.",
+    "trap": "Making an array for values up to 10⁹. When values are large or are words, use a map instead.",
+    "quiz": [
+      {
+        "q": "How do you check if two words are anagrams in O(n)?",
+        "options": ["Count the letters of both and compare", "Try all orders of the letters"],
+        "answer": 0,
+        "why": "The same counts of 26 letters mean the same letters."
+      },
+      {
+        "q": "Values go up to 10⁹, but there are only 1,000 of them. How do you count?",
+        "options": ["An array with 10⁹ places", "A map"],
+        "answer": 1,
+        "why": "A map only stores the values that appear."
+      },
+      {
+        "q": "You have all counts. What else can you do in O(n + k)?",
+        "options": ["Sort the numbers", "Find the shortest path"],
+        "answer": 0,
+        "why": "Write each value as often as it was counted: counting sort."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "set", "if", "var", "compare", "math"],
+  "ops": ["note", "note_at", "number_at", "students"],
+  "vars": ["i", "v", "total"],
+  "goal": { "type": "notes", "what": "counts" },
+  "tests": [
+    { "input": { "values": [3, 1, 3, 5, 3], "notes": true } },
+    { "input": { "values": [2, 2], "notes": true } },
+    { "input": { "values": [4, 1, 4, 2, 8, 8, 4, 1], "notes": true }, "maxLooks": 32 },
+    { "input": { "values": [1, 2, 3, 4], "notes": true } }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "call",
+          "call": "note",
+          "args": [
+            { "call": "number_at", "args": [{ "var": "i" }] },
+            {
+              "op": "+",
+              "a": { "call": "note_at", "args": [{ "call": "number_at", "args": [{ "var": "i" }] }] },
+              "b": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 2, "steps": 78 },
+  "starter": []
+}

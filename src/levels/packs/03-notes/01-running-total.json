@@ -1,0 +1,73 @@
+{
+  "title": "Running total",
+  "concept": "Prefix sums",
+  "difficulty": "easy",
+  "story": "Everyone paid for the class trip. Under each seat, the class monitor notes how much was paid up to there.",
+  "task": "Under each seat, write the sum of all numbers from seat 1 to that seat.",
+  "hints": [
+    "The note before already holds the sum of everyone before.",
+    "New note = note under the seat before + number at this seat.",
+    "Count i from 1 to students. For i = 1, the note under seat 0 is just 0."
+  ],
+  "lesson": {
+    "idea": "A prefix sum stores the total up to each position. Each one is the one before plus one number.",
+    "time": "O(n)",
+    "spot": "You need sums from the start again and again, or sums of many parts of a list that doesn’t change.",
+    "trap": "Adding from the beginning for every position. That is O(n²), and it does the same additions over and over.",
+    "quiz": [
+      {
+        "q": "The numbers are 2, 5, 1. What are the prefix sums?",
+        "options": ["2, 5, 1", "2, 7, 8", "8, 6, 1"],
+        "answer": 1,
+        "why": "2, then 2 + 5, then 7 + 1."
+      },
+      {
+        "q": "Prefix sums are 3, 7, 12. What is the second number of the list?",
+        "options": ["4", "7", "5"],
+        "answer": 0,
+        "why": "7 − 3 = 4: the difference between two neighbours."
+      },
+      {
+        "q": "Sums can get big. What should you use in C++ for 200,000 numbers up to 10⁹?",
+        "options": ["int", "long long"],
+        "answer": 1,
+        "why": "The sum can reach 2 × 10¹⁴, far more than an int can hold."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "set", "change", "var", "math"],
+  "ops": ["note", "note_at", "number_at", "students"],
+  "vars": ["i", "total"],
+  "goal": { "type": "notes", "what": "running-total" },
+  "tests": [
+    { "input": { "values": [3, 1, 4, 2, 5], "notes": true } },
+    { "input": { "values": [7, 7], "notes": true } },
+    { "input": { "values": [10, 20, 5, 1, 8, 2, 6, 4], "notes": true } },
+    { "input": { "values": [9, 3, 9], "notes": true } }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "call",
+          "call": "note",
+          "args": [
+            { "var": "i" },
+            {
+              "op": "+",
+              "a": { "call": "note_at", "args": [{ "op": "-", "a": { "var": "i" }, "b": 1 }] },
+              "b": { "call": "number_at", "args": [{ "var": "i" }] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 2, "steps": 56 },
+  "starter": []
+}

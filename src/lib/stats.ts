@@ -115,6 +115,7 @@ export function badges(s: Summary, best: number, levels: readonly LevelSummary[]
     { name: "Bubble trouble", how: "Solve Seat sort", earned: has("seat-sort") },
     { name: "Tray tower", how: "Solve Matching lids", earned: has("matching-lids") },
     { name: "Explorer", how: "Solve How far?", earned: has("how-far") },
+    { name: "Navigator", how: "Solve Shortest roads", earned: has("shortest-roads") },
     { name: "Hard hat", how: "Solve a hard level", earned: s.byDifficulty.hard.solved > 0 },
     { name: "Three in a row", how: "Play 3 days in a row", earned: best >= 3 },
     { name: "Week streak", how: "Play 7 days in a row", earned: best >= 7 },

@@ -1,0 +1,82 @@
+{
+  "title": "Balance point",
+  "concept": "Left and right sums",
+  "difficulty": "medium",
+  "story": "The row stands on a long plank. The plank stays level if the students on both sides of one seat weigh the same.",
+  "task": "Pick the seat where the numbers left of it add up to the same as those right of it.",
+  "hints": [
+    "Add up everyone first. Call that total.",
+    "Walk along the row and keep left: the sum of everyone before seat i.",
+    "The right side needs no adding. It is total − left − number at seat i."
+  ],
+  "lesson": {
+    "idea": "If you know the total and the left side, the right side is a subtraction. Two walks along the list are enough.",
+    "time": "O(n)",
+    "spot": "Compare what is before a position with what is after it: split a list fairly, or find a pivot.",
+    "trap": "Adding the current number to left before comparing. The seat itself belongs to neither side.",
+    "quiz": [
+      {
+        "q": "The numbers are 1, 7, 3, 6, 5, 6. Which position is balanced?",
+        "options": ["3", "4", "5"],
+        "answer": 1,
+        "why": "1 + 7 + 3 = 11 and 5 + 6 = 11."
+      },
+      {
+        "q": "Total is 20, left is 8 and the current number is 4. What is right?",
+        "options": ["8", "12", "16"],
+        "answer": 0,
+        "why": "20 − 8 − 4 = 8, so this one is balanced."
+      },
+      {
+        "q": "How much extra memory does this need?",
+        "options": ["O(1)", "O(n)"],
+        "answer": 0,
+        "why": "Only total and left. You don’t have to store the prefix sums."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "if", "set", "change", "var", "compare", "math"],
+  "ops": ["pick", "number_at", "students"],
+  "vars": ["i", "total", "left"],
+  "goal": { "type": "picked", "what": "balance" },
+  "tests": [
+    { "input": { "values": [1, 7, 3, 6, 5, 6] } },
+    { "input": { "values": [5, 1, 5] } },
+    { "input": { "values": [1, 2, 3, 4, 1, 5, 5] } },
+    { "input": { "values": [2, 2, 1, 3, 4, 2, 1, 2, 3] }, "maxLooks": 36 }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [{ "do": "change", "var": "total", "by": { "call": "number_at", "args": [{ "var": "i" }] } }]
+    },
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "if",
+          "cond": {
+            "op": "==",
+            "a": { "var": "left" },
+            "b": {
+              "op": "-",
+              "a": { "op": "-", "a": { "var": "total" }, "b": { "var": "left" } },
+              "b": { "call": "number_at", "args": [{ "var": "i" }] }
+            }
+          },
+          "then": [{ "do": "call", "call": "pick", "args": [{ "var": "i" }] }]
+        },
+        { "do": "change", "var": "left", "by": { "call": "number_at", "args": [{ "var": "i" }] } }
+      ]
+    }
+  ],
+  "stars": { "blocks": 6, "steps": 84 },
+  "starter": []
+}

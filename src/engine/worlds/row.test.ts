@@ -65,3 +65,45 @@ describe("answers and pairs", () => {
     expect(row.check({ type: "answer", what: "sum" }, start, start).ok).toBe(false);
   });
 });
+
+describe("notes and ranges", () => {
+  const start = row.create({ values: [3, 1, 3], notes: true, ranges: [[1, 2], [2, 3]] });
+  const run = (s: typeof start, name: string, ...args: number[]) => row.ops.find((o) => o.name === name)!.run(s, args);
+  const noted = (...notes: number[]) => notes.reduce((s, n, i) => run(s, "note", i + 1, n).state, start);
+
+  it("reads empty notes and seat 0 as 0", () => {
+    expect([0, 1].map((n) => run(start, "note_at", n).value)).toEqual([0, 0]);
+    expect(run(noted(8), "note_at", 1).value).toBe(8);
+    expect(() => run(start, "note", 0, 1)).toThrow("no seat 0");
+    expect(() => run(row.create({ values: [1, 2] }), "note", 1, 1)).toThrow("no notes");
+  });
+
+  it("checks running totals and counts", () => {
+    expect(row.check({ type: "notes", what: "running-total" }, start, noted(3, 4, 7)).ok).toBe(true);
+    expect(row.check({ type: "notes", what: "running-total" }, start, noted(3, 1)).message).toBe("The note under seat 2 should be 4, not 1.");
+    // Nobody has number 2, so that note may stay empty.
+    const counted = run(run(start, "note", 1, 1).state, "note", 3, 2).state;
+    expect(row.check({ type: "notes", what: "counts" }, start, counted).ok).toBe(true);
+    expect(row.check({ type: "notes", what: "counts" }, start, start).message).toBe("The note under seat 1 should be 1, but it is empty.");
+  });
+
+  it("counts how many ranges cover a seat", () => {
+    expect(row.check({ type: "notes", what: "coverage" }, start, noted(1, 2, 1)).ok).toBe(true);
+    expect(row.check({ type: "notes", what: "coverage" }, start, noted(1, 1, 1)).message).toBe("The note under seat 2 should be 2, not 1.");
+  });
+
+  it("answers every range", () => {
+    expect([run(start, "range_start", 2).value, run(start, "range_end", 2).value, run(start, "ranges").value]).toEqual([2, 3, 2]);
+    const one = run(start, "reply", 1, 4).state;
+    expect(row.check({ type: "ranges" }, start, one).message).toBe("Seats 2 to 3 add up to 4, but range 2 has no answer.");
+    expect(row.check({ type: "ranges" }, start, run(one, "reply", 2, 4).state).ok).toBe(true);
+    expect(row.check({ type: "ranges" }, start, run(one, "reply", 2, 5).state).message).toBe("Seats 2 to 3 add up to 4, not 5.");
+    expect(() => run(start, "reply", 3, 1)).toThrow("no range 3");
+  });
+
+  it("checks the seat where both sides weigh the same", () => {
+    const pick = (n: number) => row.check({ type: "picked", what: "balance" }, start, run(start, "pick", n).state);
+    expect(pick(2).ok).toBe(true);
+    expect(pick(1).message).toBe("Left of seat 1 is 0, but right of it is 4.");
+  });
+});

@@ -3,6 +3,13 @@ import { arrow, box, confetti, dust, ease, label, MATERIALS, materialTile, mix, 
 import type { Scene, SceneFrame } from "./types";
 
 const GROUND = 34;
+/** Extra ground for the notes under the seats, and extra sky for the ranges. */
+const NOTES = 14;
+const RANGES = 26;
+/** The variable that counts ranges. Its range is lit up at the top. */
+const RANGE_VARIABLE = "r";
+/** Sums are never a seat, even when they are small. */
+const SUMS = ["total", "left"];
 /** Student, number tag and room to jump, above the tallest tower. */
 const HEADROOM = PERSON.height + 26;
 
@@ -13,19 +20,20 @@ function ranks(seats: readonly Student[]): Map<number, number> {
 }
 
 export const rowScene: Scene<RowState> = {
-  minSize: (state) => ({ width: state.seats.length * 24 + 12, height: 130 }),
+  minSize: (state) => ({ width: state.seats.length * 24 + 12, height: state.ranges.length ? 148 : state.notes ? 138 : 130 }),
 
   describe(state) {
-    const seats = state.seats.map((s, i) => `seat ${i + 1}: ${s.seen ? s.value : "covered"}${state.picked === i || state.partner === i ? " (picked)" : ""}`);
+    const seats = state.seats.map((s, i) => `seat ${i + 1}: ${s.seen ? s.value : "covered"}${state.picked === i || state.partner === i ? " (picked)" : ""}${state.notes ? `, note ${state.notes[i] ?? "empty"}` : ""}`);
+    const ranges = state.ranges.map(([from, to], i) => ` Range ${i + 1} is seats ${from} to ${to}${state.replies[i] === null ? "" : `, answered ${state.replies[i]}`}.`).join("");
     const wanted = state.target === null ? "" : ` The wanted number is ${state.target}.`;
     const answer = state.answer === null ? "" : ` The answer given is ${state.answer}.`;
-    return `A row of ${seats.length} students. ${seats.join(", ")}.${wanted}${answer}`;
+    return `A row of ${seats.length} students. ${seats.join(", ")}.${ranges}${wanted}${answer}`;
   },
 
   draw(ctx, f: SceneFrame<RowState>) {
     const { width: w, height: h, moment, mood, moodTime, time, font } = f;
     const { before, after, frame, t } = moment;
-    const ground = h - GROUND;
+    const ground = h - GROUND - (after.notes ? NOTES : 0);
     outdoors(ctx, w, h, ground, time);
 
     if (after.target !== null) poster(ctx, 5, "Wanted", after.target, font);
@@ -37,23 +45,36 @@ export const rowScene: Scene<RowState> = {
     const middle = (seat: number) => left + cell * seat + cell / 2;
     const towerWidth = Math.min(20, cell - 6);
     const rank = ranks(after.seats);
-    const totals = Object.entries(frame?.vars ?? {}).filter(([, value]) => value < 1 || value > n);
-    const headroom = HEADROOM + (totals.length ? 14 : 0);
-    const slab = Math.max(4, Math.min(12, Math.floor((ground - headroom) / Math.max(...rank.values(), 1))));
+    const vars = Object.entries(frame?.vars ?? {}).filter(([name]) => name !== RANGE_VARIABLE || !after.ranges.length);
+    const isSeat = ([name, value]: [string, number]) => value >= 1 && value <= n && !SUMS.includes(name);
+    const totals = vars.filter((v) => !isSeat(v));
+    const sky = after.ranges.length ? RANGES : 0;
+    const headroom = HEADROOM + (totals.length ? 14 : 0) + sky;
+    const slab = Math.max(4, Math.min(after.notes ? 6 : 12, Math.floor((ground - headroom) / Math.max(...rank.values(), 1))));
     const heightOf = (s: Student) => (s.seen ? slab * (rank.get(s.id)! + 1) : slab * 2);
     const focused = new Set(mood === "idle" ? frame?.focus : []);
     const p = ease(t);
 
     // Seat numbers, and signs that show which seat a variable points at.
     const signs = new Map<number, string[]>();
-    for (const [name, value] of Object.entries(frame?.vars ?? {})) {
-      if (value >= 1 && value <= n) signs.set(value - 1, [...(signs.get(value - 1) ?? []), name]);
-    }
-    totalsBar(ctx, w / 2, 9, totals, font);
+    for (const [name, value] of vars.filter(isSeat)) signs.set(value - 1, [...(signs.get(value - 1) ?? []), name]);
+    totalsBar(ctx, w / 2, 9 + sky, totals, font);
+    after.ranges.forEach(([from, to], k) => {
+      const x = w / 2 + (k - (after.ranges.length - 1) / 2) * 38;
+      const current = mood === "idle" && frame?.vars[RANGE_VARIABLE] === k + 1;
+      const reply = after.replies[k];
+      label(ctx, `${from} to ${to}`, x, 9, { bg: current ? "#ffe680" : "#fff6dc", color: "#1b2226", font });
+      if (reply !== null) label(ctx, String(reply), x, 22, { bg: "#8be2ac", color: "#1b2226", font });
+    });
     for (let i = 0; i < n; i++) {
       label(ctx, String(i + 1), middle(i), ground + 12, { color: "#fff6dc", font });
       const names = signs.get(i);
-      if (names) label(ctx, names.join(" "), middle(i), ground + 26, { bg: "#c4a7ff", color: "#1d1633", font });
+      const note = after.notes?.[i];
+      if (after.notes) {
+        const fresh = note !== before.notes?.[i];
+        label(ctx, note == null ? "  " : String(note), middle(i), ground + 26, { bg: note == null ? "#8f6334" : fresh ? "#ffe680" : "#fff6dc", color: "#1b2226", font });
+      }
+      if (names) label(ctx, names.join(" "), middle(i), h - 8, { bg: "#c4a7ff", color: "#1d1633", font });
     }
 
     const people = after.seats.map((s, to) => {

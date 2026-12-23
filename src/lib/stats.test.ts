@@ -54,7 +54,7 @@ describe("summary", () => {
     expect(none.some((b) => b.earned)).toBe(false);
     const solves = [{ slug: "a", stars: 3 }, { slug: "b", stars: 3 }];
     const all = badges(summarize(solves, levels), 7, levels, solves).filter((b) => !b.earned);
-    expect(all.map((b) => b.name)).toEqual(["Bubble trouble", "Tray tower", "Explorer"]);
+    expect(all.map((b) => b.name)).toEqual(["Bubble trouble", "Tray tower", "Explorer", "Navigator"]);
   });
 });
 

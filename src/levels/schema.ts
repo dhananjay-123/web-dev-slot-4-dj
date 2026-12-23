@@ -99,16 +99,22 @@ const rowLevel = z.strictObject({
     z.strictObject({ type: z.literal("sorted") }),
     z.strictObject({ type: z.literal("reversed") }),
     z.strictObject({ type: z.literal("biggest-last") }),
-    z.strictObject({ type: z.literal("picked"), what: z.enum(["biggest", "target"]) }),
+    z.strictObject({ type: z.literal("picked"), what: z.enum(["biggest", "target", "balance"]) }),
     z.strictObject({ type: z.literal("pair") }),
     z.strictObject({ type: z.literal("answer"), what: z.enum(["sum", "best-three"]) }),
+    z.strictObject({ type: z.literal("notes"), what: z.enum(["running-total", "counts", "coverage"]) }),
+    z.strictObject({ type: z.literal("ranges") }),
   ]),
   tests: testsOf(
-    z.strictObject({
-      values: z.array(z.number().int().min(1).max(99)).min(2).max(9),
-      hidden: z.boolean().optional(),
-      target: z.number().int().optional(),
-    }),
+    z
+      .strictObject({
+        values: z.array(z.number().int().min(1).max(99)).min(2).max(9),
+        hidden: z.boolean().optional(),
+        target: z.number().int().optional(),
+        notes: z.boolean().optional(),
+        ranges: z.array(z.tuple([z.number().int(), z.number().int()])).min(1).max(5).optional(),
+      })
+      .refine(({ values, ranges = [] }) => ranges.every(([from, to]) => 1 <= from && from <= to && to <= values.length), "ranges must stay inside the row"),
   ),
 });
 
@@ -142,8 +148,30 @@ const campusLevel = z.strictObject({
   ),
 });
 
+const cityLevel = z.strictObject({
+  ...common,
+  world: z.literal("city"),
+  goal: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("distances") }),
+    z.strictObject({ type: z.literal("latest") }),
+    z.strictObject({ type: z.literal("path") }),
+  ]),
+  tests: testsOf(
+    z
+      .strictObject({
+        /** Where places are drawn. Three rows look best on phones. */
+        places: z.array(z.tuple([z.number().int().min(0).max(6), z.number().int().min(0).max(2)])).min(2).max(8),
+        roads: z.array(z.tuple([z.number().int(), z.number().int(), z.number().int().min(1).max(99)])).min(1).max(14),
+        target: z.number().int().optional(),
+      })
+      .refine(({ places, roads }) => roads.every(([a, b]) => a !== b && [a, b].every((p) => 1 <= p && p <= places.length)), "roads must join two different places")
+      .refine(({ roads }) => new Set(roads.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`)).size === roads.length, "only one road between two places")
+      .refine(({ places, target = 1 }) => 1 <= target && target <= places.length, "target must be a place"),
+  ),
+});
+
 /** Add a line here for each new world. */
-export const levelSchema = z.discriminatedUnion("world", [rowLevel, canteenLevel, campusLevel]);
+export const levelSchema = z.discriminatedUnion("world", [rowLevel, canteenLevel, campusLevel, cityLevel]);
 
 export const packSchema = z.strictObject({
   title: z.string().min(3).max(32),
