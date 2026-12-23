@@ -20,10 +20,11 @@
 
 ## Phase 3: growth
 
-- [ ] Queue world and level pack 2: stacks, queues and BFS
-- [ ] Map world and level pack 3: shortest paths
+- [ ] Queue world and level pack 3: stacks, queues and BFS
+- [ ] Map world and level pack 4: shortest paths
 - [x] Profiles with activity, streaks, titles and badges
 - [x] Sign-in, leaderboards, events, news, push and an admin page (needs the keys from [SETUP](SETUP.md) to go live)
 - [ ] Sync revision dates and activity between devices
-- [ ] Level packs for what contests and interviews ask: binary search, two pointers, sliding window, prefix sums
+- [x] Level pack 2, contest patterns: running totals, two pointers, binary search, insertion sort, sliding window
+- [ ] More contest patterns that need a second row to write in: prefix sums, frequency counts, merge step
 - [ ] Visual level editor

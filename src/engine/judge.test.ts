@@ -39,3 +39,14 @@ describe("judging", () => {
     expect(countBlocks([{ do: "repeat", times: 2, body: [{ do: "if", cond: { hole: true }, then: swap, else: swap }] }])).toBe(4);
   });
 });
+
+describe("limits on looks", () => {
+  const look = { op: "+" as const, a: { call: "number_at", args: [1] }, b: { call: "number_at", args: [2] } };
+  const play = (maxLooks: number) =>
+    judgeOne([{ do: "call", call: "answer", args: [look] }], row, { type: "answer", what: "sum" }, { input: { values: [4, 9] }, maxLooks });
+
+  it("fail a right answer that is too slow, and don't count actions", () => {
+    expect(play(2).passed).toBe(true);
+    expect(play(1)).toMatchObject({ passed: false, reason: "looks", message: "Right result, but too slow: you looked 2 times. The limit is 1." });
+  });
+});

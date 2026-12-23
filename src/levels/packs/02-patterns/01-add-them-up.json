@@ -1,0 +1,54 @@
+{
+  "title": "Add them up",
+  "concept": "Running total",
+  "difficulty": "easy",
+  "story": "The canteen needs to know how much the whole class owes. Everyone’s number is what they owe.",
+  "task": "Answer with the sum of all numbers.",
+  "hints": [
+    "Start with total = 0, then visit every seat with a “count” loop.",
+    "For each seat i, change total by the number at seat i. Answer total after the loop."
+  ],
+  "lesson": {
+    "idea": "Keep a running total: start at 0 and add each item as you pass it.",
+    "time": "O(n)",
+    "spot": "You need a sum, a count or an average. Storing every running total gives prefix sums, which answer range questions fast.",
+    "trap": "Using int when the sum doesn’t fit. In C++, int stops near 2 × 10⁹, so use long long for big sums.",
+    "quiz": [
+      {
+        "q": "Up to 10⁵ numbers, each up to 10⁹. Which C++ type holds the sum?",
+        "options": ["int", "long long", "char"],
+        "answer": 1,
+        "why": "The sum can reach 10¹⁴. An int only holds about 2 × 10⁹."
+      },
+      {
+        "q": "With prefix sums p, where p[i] is the sum of the first i items, what is the sum of items l to r?",
+        "options": ["p[r] - p[l]", "p[r] - p[l - 1]", "p[r] + p[l]"],
+        "answer": 1,
+        "why": "Item l must stay in, so subtract only what comes before it."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "set", "change", "var", "math"],
+  "ops": ["answer", "number_at", "students"],
+  "vars": ["total", "i"],
+  "goal": { "type": "answer", "what": "sum" },
+  "tests": [
+    { "input": { "values": [12, 25, 14, 31, 18] } },
+    { "input": { "values": [40, 15] } },
+    { "input": { "values": [11, 22, 33, 44, 55, 66, 77] } }
+  ],
+  "starter": [],
+  "solution": [
+    { "do": "set", "var": "total", "value": 0 },
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "students" },
+      "body": [{ "do": "change", "var": "total", "by": { "call": "number_at", "args": [{ "var": "i" }] } }]
+    },
+    { "do": "call", "call": "answer", "args": [{ "var": "total" }] }
+  ],
+  "stars": { "blocks": 4, "steps": 17 }
+}

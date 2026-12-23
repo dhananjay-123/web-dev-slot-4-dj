@@ -1,0 +1,90 @@
+{
+  "title": "Best three",
+  "concept": "Sliding window",
+  "difficulty": "hard",
+  "story": "Three neighbours form a quiz team, and their numbers are their scores. Which team scores the most?",
+  "task": "Answer with the biggest sum of three neighbours. Don’t add from scratch each time.",
+  "hints": [
+    "Add the first three to get total, and start with best = total.",
+    "Moving one seat right adds one new number and drops the one three seats back.",
+    "For i from 4: change total by (number at i) - (number at i - 3). If total > best, set best to total."
+  ],
+  "lesson": {
+    "idea": "Sliding window: when the window moves, add what enters and subtract what leaves.",
+    "time": "O(n)",
+    "spot": "Questions about neighbours: a subarray or substring of fixed length, or the longest one that keeps a rule.",
+    "trap": "Starting best at 0. If all sums are negative, 0 is wrong. Start with the first window.",
+    "quiz": [
+      {
+        "q": "Window of k items over n items: what does adding from scratch each time cost?",
+        "options": ["O(n)", "O(n × k)", "O(log n)"],
+        "answer": 1,
+        "why": "There are about n windows with k additions each."
+      },
+      {
+        "q": "The window now ends at i and has length k. Which item just left?",
+        "options": ["a[i - k]", "a[i - k + 1]", "a[k]"],
+        "answer": 0,
+        "why": "The window covers i - k + 1 to i, so i - k is the one before it."
+      },
+      {
+        "q": "“Longest substring without repeated letters” needs which window?",
+        "options": ["A fixed length", "One that grows, and shrinks when a letter repeats"],
+        "answer": 1,
+        "why": "Move the right end forward, and the left end only when the rule breaks."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "if", "set", "change", "var", "compare", "math"],
+  "ops": ["answer", "number_at", "students"],
+  "vars": ["total", "best", "i"],
+  "goal": { "type": "answer", "what": "best-three" },
+  "tests": [
+    { "input": { "values": [14, 35, 22, 41, 18, 30, 27, 12] }, "maxLooks": 13 },
+    { "input": { "values": [50, 40, 30, 20, 15, 12, 11, 10] }, "maxLooks": 13 },
+    { "input": { "values": [12, 18, 25] }, "maxLooks": 3 },
+    { "input": { "values": [10, 11, 12, 13, 14, 45, 60, 70] }, "maxLooks": 13 }
+  ],
+  "starter": [],
+  "solution": [
+    {
+      "do": "set",
+      "var": "total",
+      "value": {
+        "op": "+",
+        "a": {
+          "op": "+",
+          "a": { "call": "number_at", "args": [1] },
+          "b": { "call": "number_at", "args": [2] }
+        },
+        "b": { "call": "number_at", "args": [3] }
+      }
+    },
+    { "do": "set", "var": "best", "value": { "var": "total" } },
+    {
+      "do": "count",
+      "var": "i",
+      "from": 4,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "change",
+          "var": "total",
+          "by": {
+            "op": "-",
+            "a": { "call": "number_at", "args": [{ "var": "i" }] },
+            "b": { "call": "number_at", "args": [{ "op": "-", "a": { "var": "i" }, "b": 3 }] }
+          }
+        },
+        {
+          "do": "if",
+          "cond": { "op": ">", "a": { "var": "total" }, "b": { "var": "best" } },
+          "then": [{ "do": "set", "var": "best", "value": { "var": "total" } }]
+        }
+      ]
+    },
+    { "do": "call", "call": "answer", "args": [{ "var": "best" }] }
+  ],
+  "stars": { "blocks": 7, "steps": 46 }
+}

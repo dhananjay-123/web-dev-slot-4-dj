@@ -1,0 +1,86 @@
+{
+  "title": "Halve it",
+  "concept": "Binary search",
+  "difficulty": "medium",
+  "story": "The row is in order, but covered. The exam bell rings soon, so you only have time for a few looks.",
+  "task": "Pick the student with the wanted number. You may look only 4 times.",
+  "hints": [
+    "Remember the part where the student can be: lo is its first seat, hi its last.",
+    "Look at the middle: mid = (lo + hi) / 2. The result is rounded down.",
+    "Is the number at mid smaller than wanted? Then lo = mid + 1. If not, hi = mid. Repeat while lo < hi."
+  ],
+  "lesson": {
+    "idea": "Binary search: look at the middle of sorted data and throw away the half that can’t hold the answer.",
+    "time": "O(log n)",
+    "spot": "Sorted data, or a yes/no question that flips once: “what is the smallest value that works?”",
+    "trap": "Endless loops. With mid rounded down, lo = mid can stay the same forever. Use lo = mid + 1 and hi = mid.",
+    "quiz": [
+      {
+        "q": "About how many looks for 1,000,000 sorted items?",
+        "options": ["20", "1,000", "500,000"],
+        "answer": 0,
+        "why": "2²⁰ is about a million, so 20 halvings leave one item."
+      },
+      {
+        "q": "Why do many write mid = lo + (hi - lo) / 2 in C++?",
+        "options": ["It is faster", "lo + hi can overflow an int", "It rounds up"],
+        "answer": 1,
+        "why": "Two big ints added together may not fit. This form always does."
+      },
+      {
+        "q": "Can binary search be used without an array?",
+        "options": ["Never", "Yes, on any range where “does x work?” flips only once"],
+        "answer": 1,
+        "why": "This is called binary search on the answer, a contest favorite."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["while", "if_else", "set", "var", "compare", "math"],
+  "ops": ["pick", "number_at", "target", "students"],
+  "vars": ["lo", "hi", "mid"],
+  "goal": { "type": "picked", "what": "target" },
+  "tests": [
+    {
+      "input": { "values": [11, 18, 24, 37, 42, 55, 63, 78, 90], "hidden": true, "target": 63 },
+      "maxLooks": 4
+    },
+    {
+      "input": { "values": [12, 19, 26, 31, 48, 57, 66, 81], "hidden": true, "target": 12 },
+      "maxLooks": 4
+    },
+    {
+      "input": { "values": [15, 22, 30, 44, 59, 61, 73, 85, 97], "hidden": true, "target": 97 },
+      "maxLooks": 4
+    },
+    { "input": { "values": [20, 35], "hidden": true, "target": 35 }, "maxLooks": 1 }
+  ],
+  "starter": [],
+  "solution": [
+    { "do": "set", "var": "lo", "value": 1 },
+    { "do": "set", "var": "hi", "value": { "call": "students" } },
+    {
+      "do": "while",
+      "cond": { "op": "<", "a": { "var": "lo" }, "b": { "var": "hi" } },
+      "body": [
+        {
+          "do": "set",
+          "var": "mid",
+          "value": { "op": "/", "a": { "op": "+", "a": { "var": "lo" }, "b": { "var": "hi" } }, "b": 2 }
+        },
+        {
+          "do": "if",
+          "cond": {
+            "op": "<",
+            "a": { "call": "number_at", "args": [{ "var": "mid" }] },
+            "b": { "call": "target" }
+          },
+          "then": [{ "do": "set", "var": "lo", "value": { "op": "+", "a": { "var": "mid" }, "b": 1 } }],
+          "else": [{ "do": "set", "var": "hi", "value": { "var": "mid" } }]
+        }
+      ]
+    },
+    { "do": "call", "call": "pick", "args": [{ "var": "lo" }] }
+  ],
+  "stars": { "blocks": 8, "steps": 15 }
+}

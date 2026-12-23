@@ -1,0 +1,84 @@
+{
+  "title": "Perfect pair",
+  "concept": "Two pointers",
+  "difficulty": "medium",
+  "story": "Two students must carry exactly the wanted weight together. The row is already in order.",
+  "task": "Pick two students whose numbers add up to the wanted number.",
+  "hints": [
+    "Start with a at the first seat and b at the last.",
+    "Sum too small? Only a bigger number helps, so move a right. Too big? Move b left.",
+    "Repeat while the sum isn’t the wanted number, then pick seats a and b."
+  ],
+  "lesson": {
+    "idea": "In sorted data, start at both ends. Too small: move the left one up. Too big: move the right one down.",
+    "time": "O(n)",
+    "spot": "The array is sorted, and you need a pair with some sum or difference.",
+    "trap": "Using it on unsorted data. Moving a pointer is only safe because everything on that side is known to be smaller or bigger.",
+    "quiz": [
+      {
+        "q": "The sum of both ends is too big. Which item can never be part of the answer?",
+        "options": ["The left one", "The right one", "Neither"],
+        "answer": 1,
+        "why": "Even with the smallest partner it is too big, so it can go."
+      },
+      {
+        "q": "Trying all pairs of 10⁵ numbers takes about how many steps?",
+        "options": ["10⁵", "5 × 10⁹", "10⁷"],
+        "answer": 1,
+        "why": "n(n - 1) / 2 pairs. That is far too slow for one second."
+      },
+      {
+        "q": "The array isn’t sorted. What does sorting first and then using two pointers cost?",
+        "options": ["O(n)", "O(n log n)", "O(n²)"],
+        "answer": 1,
+        "why": "Sorting costs O(n log n), and the walk after it only O(n)."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["while", "if_else", "set", "change", "var", "compare", "math"],
+  "ops": ["pick_two", "number_at", "target", "students"],
+  "vars": ["a", "b"],
+  "goal": { "type": "pair" },
+  "tests": [
+    { "input": { "values": [3, 8, 14, 21, 27, 36], "target": 35 }, "maxLooks": 18 },
+    { "input": { "values": [5, 9, 12, 18, 25, 33, 41, 56], "target": 30 }, "maxLooks": 26 },
+    { "input": { "values": [10, 20, 40, 70], "target": 110 }, "maxLooks": 10 },
+    { "input": { "values": [4, 7, 15, 22, 31, 48, 60], "target": 11 }, "maxLooks": 22 }
+  ],
+  "starter": [],
+  "solution": [
+    { "do": "set", "var": "a", "value": 1 },
+    { "do": "set", "var": "b", "value": { "call": "students" } },
+    {
+      "do": "while",
+      "cond": {
+        "op": "!=",
+        "a": {
+          "op": "+",
+          "a": { "call": "number_at", "args": [{ "var": "a" }] },
+          "b": { "call": "number_at", "args": [{ "var": "b" }] }
+        },
+        "b": { "call": "target" }
+      },
+      "body": [
+        {
+          "do": "if",
+          "cond": {
+            "op": "<",
+            "a": {
+              "op": "+",
+              "a": { "call": "number_at", "args": [{ "var": "a" }] },
+              "b": { "call": "number_at", "args": [{ "var": "b" }] }
+            },
+            "b": { "call": "target" }
+          },
+          "then": [{ "do": "change", "var": "a", "by": 1 }],
+          "else": [{ "do": "change", "var": "b", "by": -1 }]
+        }
+      ]
+    },
+    { "do": "call", "call": "pick_two", "args": [{ "var": "a" }, { "var": "b" }] }
+  ],
+  "stars": { "blocks": 7, "steps": 60 }
+}

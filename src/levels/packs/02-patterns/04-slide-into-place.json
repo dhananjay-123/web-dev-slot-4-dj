@@ -1,0 +1,81 @@
+{
+  "title": "Slide into place",
+  "concept": "Insertion sort",
+  "difficulty": "medium",
+  "story": "A few students came back from the break and stand slightly wrong. Most of the row is fine.",
+  "task": "Sort the row with few looks. It is almost in order already.",
+  "hints": [
+    "Take the students one by one, from seat 2 to the last.",
+    "While the student at seat i is smaller than the one before, swap them and go one seat left.",
+    "Check i > 1 first, with “and”. Otherwise you ask for seat 0."
+  ],
+  "lesson": {
+    "idea": "Insertion sort: take the next item and slide it left until the one before it isn’t bigger.",
+    "time": "O(n²)",
+    "spot": "Small or almost sorted data. On nearly sorted input it takes about O(n), and library sorts use it for small parts.",
+    "trap": "Checking a[i - 1] before i > 0. Put the bounds check first: “and” stops as soon as the first part is false.",
+    "quiz": [
+      {
+        "q": "How long does it take on an array that is already sorted?",
+        "options": ["O(n)", "O(n log n)", "O(n²)"],
+        "answer": 0,
+        "why": "One comparison per item, and nothing moves."
+      },
+      {
+        "q": "Which input is the worst for insertion sort?",
+        "options": ["Already sorted", "Sorted the wrong way round", "All equal"],
+        "answer": 1,
+        "why": "Every item has to slide all the way to the front."
+      },
+      {
+        "q": "In C++, what does (i > 0 && a[i - 1] > x) do when i is 0?",
+        "options": ["Reads a[-1]", "Stops at i > 0, so it is safe", "Doesn’t compile"],
+        "answer": 1,
+        "why": "&& never evaluates the right side when the left is false."
+      }
+    ]
+  },
+  "world": "row",
+  "blocks": ["count", "while", "set", "change", "var", "compare", "math", "logic"],
+  "ops": ["swap", "bigger", "students"],
+  "vars": ["j", "i"],
+  "goal": { "type": "sorted" },
+  "tests": [
+    { "input": { "values": [2, 5, 3, 7, 9, 8] }, "maxLooks": 9 },
+    { "input": { "values": [1, 2, 3, 4, 5, 6, 7, 8] }, "maxLooks": 8 },
+    { "input": { "values": [4, 1, 2, 3] }, "maxLooks": 7 },
+    { "input": { "values": [10, 20, 40, 30, 50, 70, 60] }, "maxLooks": 9 }
+  ],
+  "starter": [],
+  "solution": [
+    {
+      "do": "count",
+      "var": "j",
+      "from": 2,
+      "to": { "call": "students" },
+      "body": [
+        { "do": "set", "var": "i", "value": { "var": "j" } },
+        {
+          "do": "while",
+          "cond": {
+            "op": "and",
+            "a": { "op": ">", "a": { "var": "i" }, "b": 1 },
+            "b": {
+              "call": "bigger",
+              "args": [{ "op": "-", "a": { "var": "i" }, "b": 1 }, { "var": "i" }]
+            }
+          },
+          "body": [
+            {
+              "do": "call",
+              "call": "swap",
+              "args": [{ "op": "-", "a": { "var": "i" }, "b": 1 }, { "var": "i" }]
+            },
+            { "do": "change", "var": "i", "by": -1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 5, "steps": 36 }
+}

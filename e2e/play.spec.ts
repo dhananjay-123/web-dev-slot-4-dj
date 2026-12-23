@@ -4,10 +4,11 @@ import { expect, type Page, test } from "@playwright/test";
 import { toWorkspace } from "../src/blocks/convert";
 import type { Program } from "../src/engine/ast";
 
-const PACK = path.join(__dirname, "../src/levels/packs/01-rows");
-const levels = readdirSync(PACK).filter((f) => /^\d/.test(f)).map((f) => ({
-  slug: f.replace(/^\d+-|\.json$/g, ""),
-  solution: JSON.parse(readFileSync(path.join(PACK, f), "utf8")).solution as Program,
+const PACKS = path.join(__dirname, "../src/levels/packs");
+const files = readdirSync(PACKS, { recursive: true, encoding: "utf8" }).filter((f) => /\d+-[\w-]+\.json$/.test(f));
+const levels = files.map((f) => ({
+  slug: path.basename(f, ".json").replace(/^\d+-/, ""),
+  solution: JSON.parse(readFileSync(path.join(PACKS, f), "utf8")).solution as Program,
 }));
 
 /** Opens a level with blocks already in place. */

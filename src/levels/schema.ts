@@ -96,6 +96,8 @@ const rowLevel = z.strictObject({
     z.strictObject({ type: z.literal("reversed") }),
     z.strictObject({ type: z.literal("biggest-last") }),
     z.strictObject({ type: z.literal("picked"), what: z.enum(["biggest", "target"]) }),
+    z.strictObject({ type: z.literal("pair") }),
+    z.strictObject({ type: z.literal("answer"), what: z.enum(["sum", "best-three"]) }),
   ]),
   /** The first test is the row on screen. The rest are the secret ones. */
   tests: z
@@ -107,6 +109,7 @@ const rowLevel = z.strictObject({
           target: z.number().int().optional(),
         }),
         maxActions: z.number().int().positive().optional(),
+        maxLooks: z.number().int().positive().optional(),
       }),
     )
     .min(2)

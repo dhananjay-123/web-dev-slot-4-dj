@@ -46,3 +46,22 @@ describe("row world", () => {
     expect(check(target, { values: [1, 9], target: 1 }, [["pick", [2]]]).message).toMatch(/1 was wanted/);
   });
 });
+
+describe("answers and pairs", () => {
+  const start = row.create({ values: [5, 1, 9, 2], target: 14 });
+  const after = (name: string, ...args: number[]) => row.ops.find((o) => o.name === name)!.run(start, args).state;
+
+  it("checks a pair by its sum", () => {
+    expect(row.check({ type: "pair" }, start, start).message).toContain("haven't picked");
+    expect(row.check({ type: "pair" }, start, after("pick_two", 3, 1)).ok).toBe(true);
+    expect(row.check({ type: "pair" }, start, after("pick_two", 1, 2)).message).toBe("5 + 1 is 6, but 14 was wanted.");
+    expect(() => after("pick_two", 2, 2)).toThrow("two different");
+  });
+
+  it("checks sums and the best three neighbours", () => {
+    expect(row.check({ type: "answer", what: "sum" }, start, after("answer", 17)).ok).toBe(true);
+    expect(row.check({ type: "answer", what: "best-three" }, start, after("answer", 15)).ok).toBe(true);
+    expect(row.check({ type: "answer", what: "sum" }, start, after("answer", 3)).message).toBe("You answered 3, but 17 is right.");
+    expect(row.check({ type: "answer", what: "sum" }, start, start).ok).toBe(false);
+  });
+});

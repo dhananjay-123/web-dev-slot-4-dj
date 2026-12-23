@@ -6,6 +6,8 @@ export interface TestCase<Input> {
   input: Input;
   /** Most actions (such as swaps) allowed. */
   maxActions?: number;
+  /** Most looks (such as comparing two seats) allowed. Rules out slow algorithms. */
+  maxLooks?: number;
 }
 
 export interface Verdict<S> {
@@ -14,7 +16,7 @@ export interface Verdict<S> {
   message?: string;
   focus: number[];
   blockId?: string;
-  reason?: RunError["reason"] | "goal" | "actions";
+  reason?: RunError["reason"] | "goal" | "actions" | "looks";
 }
 
 export interface Judgement<S> {
@@ -49,6 +51,16 @@ export function judgeOne<Input, S, Goal>(
       message: `Right result, but it took ${result.actions} moves. The limit is ${test.maxActions}.`,
       focus: [],
       reason: "actions",
+    };
+  }
+  const looks = result.steps - result.actions;
+  if (test.maxLooks !== undefined && looks > test.maxLooks) {
+    return {
+      passed: false,
+      run: result,
+      message: `Right result, but too slow: you looked ${looks} times. The limit is ${test.maxLooks}.`,
+      focus: [],
+      reason: "looks",
     };
   }
   return { passed: true, run: result, focus: [] };

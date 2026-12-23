@@ -20,9 +20,10 @@ export const rowScene: Scene<RowState> = {
   minSize: (state) => ({ width: state.seats.length * 24 + 12, height: 130 }),
 
   describe(state) {
-    const seats = state.seats.map((s, i) => `seat ${i + 1}: ${s.seen ? s.value : "covered"}${state.picked === i ? " (picked)" : ""}`);
+    const seats = state.seats.map((s, i) => `seat ${i + 1}: ${s.seen ? s.value : "covered"}${state.picked === i || state.partner === i ? " (picked)" : ""}`);
     const wanted = state.target === null ? "" : ` The wanted number is ${state.target}.`;
-    return `A row of ${seats.length} students. ${seats.join(", ")}.${wanted}`;
+    const answer = state.answer === null ? "" : ` The answer given is ${state.answer}.`;
+    return `A row of ${seats.length} students. ${seats.join(", ")}.${wanted}${answer}`;
   },
 
   draw(ctx, f: SceneFrame<RowState>) {
@@ -31,7 +32,8 @@ export const rowScene: Scene<RowState> = {
     const ground = h - GROUND;
     outdoors(ctx, w, h, ground, time);
 
-    if (after.target !== null) wantedPoster(ctx, after.target, font);
+    if (after.target !== null) poster(ctx, 5, "Wanted", after.target, font);
+    if (after.answer !== null) poster(ctx, 5, "Answer", after.answer, font);
 
     const n = after.seats.length;
     const cell = Math.min(38, Math.floor((w - 8) / n));
@@ -39,7 +41,9 @@ export const rowScene: Scene<RowState> = {
     const middle = (seat: number) => left + cell * seat + cell / 2;
     const towerWidth = Math.min(20, cell - 6);
     const rank = ranks(after.seats);
-    const slab = Math.max(4, Math.min(12, Math.floor((ground - HEADROOM) / Math.max(...rank.values(), 1))));
+    const totals = Object.entries(frame?.vars ?? {}).filter(([, value]) => value < 1 || value > n);
+    const headroom = HEADROOM + (totals.length ? 14 : 0);
+    const slab = Math.max(4, Math.min(12, Math.floor((ground - headroom) / Math.max(...rank.values(), 1))));
     const heightOf = (s: Student) => (s.seen ? slab * (rank.get(s.id)! + 1) : slab * 2);
     const focused = new Set(mood === "idle" ? frame?.focus : []);
     const p = ease(t);
@@ -49,6 +53,12 @@ export const rowScene: Scene<RowState> = {
     for (const [name, value] of Object.entries(frame?.vars ?? {})) {
       if (value >= 1 && value <= n) signs.set(value - 1, [...(signs.get(value - 1) ?? []), name]);
     }
+    // Totals and other values that aren't a seat are shown at the top.
+    totals.forEach(([name, value], k) => {
+      const x = w / 2 + (k - (totals.length - 1) / 2) * 56;
+      label(ctx, name, x - 11, 9, { bg: "#c4a7ff", color: "#1d1633", font });
+      label(ctx, String(value), x + 15, 9, { bg: "#ffffff", color: "#1b2226", font });
+    });
     for (let i = 0; i < n; i++) {
       label(ctx, String(i + 1), middle(i), ground + 12, { color: "#fff6dc", font });
       const names = signs.get(i);
@@ -87,19 +97,19 @@ export const rowScene: Scene<RowState> = {
         color: "#1b2226",
         font,
       });
-      if (after.picked === to && t > 0.3) arrow(ctx, x, tag - 10 + Math.round(Math.sin(time * 5)));
+      if ((after.picked === to || after.partner === to) && t > 0.3) arrow(ctx, x, tag - 10 + Math.round(Math.sin(time * 5)));
       if (bad) dust(ctx, x, base, moodTime);
     }
     if (mood === "win") confetti(ctx, w, h, moodTime);
   },
 };
 
-function wantedPoster(ctx: CanvasRenderingContext2D, target: number, font: string) {
-  box(ctx, 5, 5, 44, 28, "#1d2a2e");
-  box(ctx, 6, 6, 42, 26, "#e8c98f");
-  box(ctx, 6, 6, 42, 1, "#fff0cc");
-  label(ctx, "Wanted", 27, 13, { color: "#5a3414", font });
-  label(ctx, String(target), 27, 24, { bg: "#ffffff", color: "#1b2226", font });
+function poster(ctx: CanvasRenderingContext2D, x: number, title: string, target: number, font: string) {
+  box(ctx, x, 5, 44, 28, "#1d2a2e");
+  box(ctx, x + 1, 6, 42, 26, "#e8c98f");
+  box(ctx, x + 1, 6, 42, 1, "#fff0cc");
+  label(ctx, title, x + 22, 13, { color: "#5a3414", font });
+  label(ctx, String(target), x + 22, 24, { bg: "#ffffff", color: "#1b2226", font });
 }
 
 function arrow(ctx: CanvasRenderingContext2D, x: number, y: number) {
