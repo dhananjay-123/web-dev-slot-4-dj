@@ -6,4 +6,4 @@ description: Add one or more levels to AlgoBlocks. Use when asked for a new leve
 2. Follow "Add a level" in `CONTRIBUTING.md`. For four or more levels in separate packs, use one `level-author` agent per pack.
 3. Run `pnpm exec vitest run src/levels`, and set the star limits from a good solution.
 4. Win the level once in the browser at phone size.
-5. Commit. Don't push.
+5. Commit and push to your branch.

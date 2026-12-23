@@ -20,7 +20,7 @@ A block-coding game that teaches algorithms. Read `docs/ARCHITECTURE.md` before 
 
 ## Git
 
-- Commit after each finished step. **Don't push until asked:** pushes can trigger a deployment.
+- Commit after each finished step, and push to your own `claude/*` branch once `pnpm check` passes. Those branches don't deploy. Never push to `main` without being asked: that deploys.
 - No secrets in the repo. New variables go in `.env.example` without values.
 
 ## Agents
