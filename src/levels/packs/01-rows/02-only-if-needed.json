@@ -1,0 +1,29 @@
+{
+  "title": "Only if needed",
+  "concept": "If",
+  "story": "Smaller number first. But some pairs are already right, so don’t swap without checking!",
+  "task": "Put the smaller number in seat 1.",
+  "hints": [
+    "Ask a question before you swap: is seat 1 bigger than seat 2?",
+    "Put “seat 1 > seat 2” in the gap of the “if” block, and “swap” inside it."
+  ],
+  "world": "row",
+  "blocks": ["if"],
+  "ops": ["swap", "bigger"],
+  "vars": [],
+  "goal": { "type": "sorted" },
+  "tests": [
+    { "input": { "values": [8, 3] } },
+    { "input": { "values": [2, 6] } },
+    { "input": { "values": [9, 4] } }
+  ],
+  "starter": [{ "do": "call", "call": "swap", "args": [1, 2] }],
+  "solution": [
+    {
+      "do": "if",
+      "cond": { "call": "bigger", "args": [1, 2] },
+      "then": [{ "do": "call", "call": "swap", "args": [1, 2] }]
+    }
+  ],
+  "stars": { "blocks": 2, "steps": 5 }
+}

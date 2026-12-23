@@ -1,0 +1,19 @@
+{
+  "title": "Trading places",
+  "concept": "First block",
+  "story": "Two students sat in each other’s seats. Sort it out before the teacher looks up.",
+  "task": "Make the two students trade places.",
+  "hints": [
+    "Drag the “swap” block and snap it under “when I press Run”.",
+    "Swap seat 1 and seat 2, then press Run."
+  ],
+  "world": "row",
+  "blocks": [],
+  "ops": ["swap"],
+  "vars": [],
+  "goal": { "type": "reversed" },
+  "tests": [{ "input": { "values": [7, 3] } }, { "input": { "values": [2, 9] } }],
+  "starter": [],
+  "solution": [{ "do": "call", "call": "swap", "args": [1, 2] }],
+  "stars": { "blocks": 1, "steps": 2 }
+}

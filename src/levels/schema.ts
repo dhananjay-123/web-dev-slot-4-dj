@@ -1,0 +1,92 @@
+import { z } from "zod";
+import type { Expr, Stmt } from "@/engine/ast";
+import { ARITHMETIC_OPS, COMPARE_OPS, LOGIC_OPS } from "@/engine/ast";
+
+/**
+ * The level file format. Only used by the build and the tests, so zod is never
+ * sent to players.
+ */
+const name = z.string().regex(/^[a-z][a-z_]{0,11}$/, "use a short lowercase name");
+
+const expr: z.ZodType<Expr> = z.lazy(() =>
+  z.union([
+    z.number().int(),
+    z.strictObject({ var: name }),
+    z.strictObject({ op: z.enum([...ARITHMETIC_OPS, ...COMPARE_OPS, ...LOGIC_OPS]), a: expr, b: expr }),
+    z.strictObject({ not: expr }),
+    z.strictObject({ call: z.string(), args: z.array(expr).optional() }),
+    z.strictObject({ hole: z.literal(true) }),
+  ]),
+);
+
+const stmt: z.ZodType<Stmt> = z.lazy(() =>
+  z.discriminatedUnion("do", [
+    z.strictObject({ do: z.literal("repeat"), times: expr, body: z.array(stmt) }),
+    z.strictObject({ do: z.literal("count"), var: name, from: expr, to: expr, body: z.array(stmt) }),
+    z.strictObject({ do: z.literal("while"), cond: expr, body: z.array(stmt) }),
+    z.strictObject({ do: z.literal("if"), cond: expr, then: z.array(stmt), else: z.array(stmt).optional() }),
+    z.strictObject({ do: z.literal("set"), var: name, value: expr }),
+    z.strictObject({ do: z.literal("change"), var: name, by: expr }),
+    z.strictObject({ do: z.literal("call"), call: z.string(), args: z.array(expr).optional() }),
+  ]),
+);
+
+export const LOGIC_BLOCKS = [
+  "repeat", "count", "while", "if", "if_else", "set", "change", "var", "compare", "math", "logic", "not",
+] as const;
+
+const common = {
+  title: z.string().min(3).max(28),
+  /** The idea being taught, such as "Loops". */
+  concept: z.string().min(2).max(24),
+  /** One or two sentences that set the scene. */
+  story: z.string().min(10).max(200),
+  /** What to do, in one line. Always visible while playing. */
+  task: z.string().min(5).max(90),
+  hints: z.array(z.string().min(5).max(200)).min(1).max(4),
+  /** General blocks in the toolbox. */
+  blocks: z.array(z.enum(LOGIC_BLOCKS)),
+  /** World blocks in the toolbox. */
+  ops: z.array(z.string()).min(1),
+  vars: z.array(name).max(4).default([]),
+  /** What the player starts with. */
+  starter: z.array(stmt).default([]),
+  /** A correct answer. Tests run it; it is never sent to players. */
+  solution: z.array(stmt).min(1),
+  stars: z.strictObject({ blocks: z.number().int().positive(), steps: z.number().int().positive() }),
+};
+
+const rowLevel = z.strictObject({
+  ...common,
+  world: z.literal("row"),
+  goal: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("sorted") }),
+    z.strictObject({ type: z.literal("reversed") }),
+    z.strictObject({ type: z.literal("biggest-last") }),
+    z.strictObject({ type: z.literal("picked"), what: z.enum(["biggest", "target"]) }),
+  ]),
+  /** The first test is the row on screen. The rest are the secret ones. */
+  tests: z
+    .array(
+      z.strictObject({
+        input: z.strictObject({
+          values: z.array(z.number().int().min(1).max(99)).min(2).max(9),
+          hidden: z.boolean().optional(),
+          target: z.number().int().optional(),
+        }),
+        maxActions: z.number().int().positive().optional(),
+      }),
+    )
+    .min(2)
+    .max(6),
+});
+
+/** Add a line here for each new world. */
+export const levelSchema = z.discriminatedUnion("world", [rowLevel]);
+
+export const packSchema = z.strictObject({
+  title: z.string().min(3).max(32),
+  blurb: z.string().min(5).max(120),
+});
+
+export type LevelFile = z.infer<typeof levelSchema>;

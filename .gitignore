@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# secrets: only the example file is committed
+.env*
+!.env.example
+*.pem
+
+# hosting
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# logs
+*.log
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# personal agent files (shared ones in .claude/ are committed)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

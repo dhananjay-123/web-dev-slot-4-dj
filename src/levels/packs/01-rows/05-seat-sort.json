@@ -1,0 +1,76 @@
+{
+  "title": "Seat sort",
+  "concept": "Bubble sort",
+  "story": "Exam day. Everyone has to sit in order of roll number, and the bell is about to ring.",
+  "task": "Sort the whole row from smallest to biggest.",
+  "hints": [
+    "One walk along the row puts the biggest number at the end. What does a second walk do?",
+    "Put the whole “count” loop inside a “repeat” block.",
+    "Repeating “students” times is always enough. For the third star, skip the seats that are already sorted."
+  ],
+  "world": "row",
+  "blocks": ["repeat", "count", "if", "var", "math"],
+  "ops": ["swap", "bigger", "students"],
+  "vars": ["i", "j"],
+  "goal": { "type": "sorted" },
+  "tests": [
+    { "input": { "values": [5, 2, 8, 3, 6, 1] } },
+    { "input": { "values": [4, 3, 2, 1] } },
+    { "input": { "values": [1, 2, 3] } },
+    { "input": { "values": [7, 9, 4, 1, 8, 2, 5] } }
+  ],
+  "starter": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "op": "-", "a": { "call": "students" }, "b": 1 },
+      "body": [
+        {
+          "do": "if",
+          "cond": { "call": "bigger", "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }] },
+          "then": [
+            {
+              "do": "call",
+              "call": "swap",
+              "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "j",
+      "from": 1,
+      "to": { "op": "-", "a": { "call": "students" }, "b": 1 },
+      "body": [
+        {
+          "do": "count",
+          "var": "i",
+          "from": 1,
+          "to": { "op": "-", "a": { "call": "students" }, "b": { "var": "j" } },
+          "body": [
+            {
+              "do": "if",
+              "cond": {
+                "call": "bigger",
+                "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }]
+              },
+              "then": [
+                {
+                  "do": "call",
+                  "call": "swap",
+                  "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 4, "steps": 76 }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Mirror row",
+  "concept": "Counting loops",
+  "story": "Class photo! The photographer wants the whole row flipped around.",
+  "task": "Flip the row: first becomes last, last becomes first.",
+  "hints": [
+    "Swap the two ends, then move one step in from both sides.",
+    "When i is 1, the other seat is the last one: students - i + 1.",
+    "Stop in the middle! Count i from 1 to students / 2, or you will flip it back."
+  ],
+  "world": "row",
+  "blocks": ["count", "var", "math"],
+  "ops": ["swap", "students"],
+  "vars": ["i"],
+  "goal": { "type": "reversed" },
+  "tests": [
+    { "input": { "values": [1, 2, 3, 4, 5, 6] } },
+    { "input": { "values": [9, 5, 7] } },
+    { "input": { "values": [4, 8, 1, 6, 2, 7, 3] } }
+  ],
+  "starter": [],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "op": "/", "a": { "call": "students" }, "b": 2 },
+      "body": [
+        {
+          "do": "call",
+          "call": "swap",
+          "args": [
+            { "var": "i" },
+            {
+              "op": "+",
+              "a": { "op": "-", "a": { "call": "students" }, "b": { "var": "i" } },
+              "b": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 2, "steps": 7 }
+}

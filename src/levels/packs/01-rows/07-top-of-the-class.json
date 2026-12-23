@@ -1,0 +1,40 @@
+{
+  "title": "Top of the class",
+  "concept": "Keep the best",
+  "story": "The prize goes to the highest score. All the scores are covered, so you need to remember the best one yet.",
+  "task": "Pick the student with the biggest number.",
+  "hints": [
+    "Use the variable “best” to remember a seat. Start with best = 1.",
+    "Check each seat i. If seat i > seat best, set best to i.",
+    "Pick only once, after the loop has finished."
+  ],
+  "world": "row",
+  "blocks": ["count", "if", "var", "set", "math"],
+  "ops": ["pick", "bigger", "students"],
+  "vars": ["i", "best"],
+  "goal": { "type": "picked", "what": "biggest" },
+  "tests": [
+    { "input": { "values": [31, 58, 24, 90, 47, 66], "hidden": true } },
+    { "input": { "values": [80, 12, 35], "hidden": true } },
+    { "input": { "values": [10, 20, 30, 40, 50], "hidden": true } }
+  ],
+  "starter": [{ "do": "set", "var": "best", "value": 1 }],
+  "solution": [
+    { "do": "set", "var": "best", "value": 1 },
+    {
+      "do": "count",
+      "var": "i",
+      "from": 2,
+      "to": { "call": "students" },
+      "body": [
+        {
+          "do": "if",
+          "cond": { "call": "bigger", "args": [{ "var": "i" }, { "var": "best" }] },
+          "then": [{ "do": "set", "var": "best", "value": { "var": "i" } }]
+        }
+      ]
+    },
+    { "do": "call", "call": "pick", "args": [{ "var": "best" }] }
+  ],
+  "stars": { "blocks": 5, "steps": 14 }
+}

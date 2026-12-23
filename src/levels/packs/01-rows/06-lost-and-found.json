@@ -1,0 +1,35 @@
+{
+  "title": "Lost and found",
+  "concept": "Linear search",
+  "story": "A student left their bag in the lab. You know their number, but everyone’s number is covered.",
+  "task": "Pick the student with the wanted number.",
+  "hints": [
+    "You can’t see the numbers, so check every seat with a “count” loop.",
+    "If the number at seat i = wanted number, pick seat i."
+  ],
+  "world": "row",
+  "blocks": ["count", "while", "if", "var", "compare", "math", "set", "change"],
+  "ops": ["pick", "number_at", "target", "students"],
+  "vars": ["i"],
+  "goal": { "type": "picked", "what": "target" },
+  "tests": [
+    { "input": { "values": [12, 45, 7, 33, 28, 19], "hidden": true, "target": 33 } },
+    { "input": { "values": [5, 8, 2], "hidden": true, "target": 5 } },
+    { "input": { "values": [14, 61, 37, 22, 9, 50, 73], "hidden": true, "target": 73 } }
+  ],
+  "starter": [],
+  "solution": [
+    { "do": "set", "var": "i", "value": 1 },
+    {
+      "do": "while",
+      "cond": {
+        "op": "!=",
+        "a": { "call": "number_at", "args": [{ "var": "i" }] },
+        "b": { "call": "target" }
+      },
+      "body": [{ "do": "change", "var": "i", "by": 1 }]
+    },
+    { "do": "call", "call": "pick", "args": [{ "var": "i" }] }
+  ],
+  "stars": { "blocks": 4, "steps": 15 }
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Back of the line",
+  "concept": "Loop + if",
+  "story": "The student with the biggest number should end up at the back. You can only compare neighbours.",
+  "task": "Move the biggest number to the last seat.",
+  "hints": [
+    "Walk along the row with a “count” loop. At each seat, look at seat i and seat i + 1.",
+    "If the left one is bigger, swap them. The biggest number rides along to the end.",
+    "The last pair is students - 1 and students, so count to students - 1."
+  ],
+  "world": "row",
+  "blocks": ["count", "if", "var", "math"],
+  "ops": ["swap", "bigger", "students"],
+  "vars": ["i"],
+  "goal": { "type": "biggest-last" },
+  "tests": [
+    { "input": { "values": [4, 9, 2, 6, 3] } },
+    { "input": { "values": [8, 1, 5] } },
+    { "input": { "values": [3, 7, 5, 9, 1, 2, 6] } }
+  ],
+  "starter": [{ "do": "count", "var": "i", "from": 1, "to": 4, "body": [] }],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "op": "-", "a": { "call": "students" }, "b": 1 },
+      "body": [
+        {
+          "do": "if",
+          "cond": { "call": "bigger", "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }] },
+          "then": [
+            {
+              "do": "call",
+              "call": "swap",
+              "args": [{ "var": "i" }, { "op": "+", "a": { "var": "i" }, "b": 1 }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 3, "steps": 22 }
+}

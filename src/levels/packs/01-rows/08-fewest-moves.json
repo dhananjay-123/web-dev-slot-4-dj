@@ -1,0 +1,56 @@
+{
+  "title": "Fewest moves",
+  "concept": "Selection sort",
+  "story": "The floor is being mopped, so moving is a mess. Look as much as you like, but swap as little as you can.",
+  "task": "Sort the row, with fewer swaps than students.",
+  "hints": [
+    "Find the smallest student first, then swap them into seat 1. That takes only one swap.",
+    "Then do the same for seat 2, looking only at the seats after it.",
+    "For each seat i: set best to i, count j from i + 1 to students, and if seat best > seat j, set best to j. Then swap i and best."
+  ],
+  "world": "row",
+  "blocks": ["repeat", "count", "if", "var", "set", "math", "compare"],
+  "ops": ["swap", "bigger", "students"],
+  "vars": ["i", "j", "best"],
+  "goal": { "type": "sorted" },
+  "tests": [
+    { "input": { "values": [6, 3, 8, 1, 5, 2] }, "maxActions": 5 },
+    { "input": { "values": [4, 1, 2, 3] }, "maxActions": 3 },
+    { "input": { "values": [9, 8, 7, 6, 5, 4, 3] }, "maxActions": 6 }
+  ],
+  "starter": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "op": "-", "a": { "call": "students" }, "b": 1 },
+      "body": [{ "do": "set", "var": "best", "value": { "var": "i" } }]
+    }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "op": "-", "a": { "call": "students" }, "b": 1 },
+      "body": [
+        { "do": "set", "var": "best", "value": { "var": "i" } },
+        {
+          "do": "count",
+          "var": "j",
+          "from": { "op": "+", "a": { "var": "i" }, "b": 1 },
+          "to": { "call": "students" },
+          "body": [
+            {
+              "do": "if",
+              "cond": { "call": "bigger", "args": [{ "var": "best" }, { "var": "j" }] },
+              "then": [{ "do": "set", "var": "best", "value": { "var": "j" } }]
+            }
+          ]
+        },
+        { "do": "call", "call": "swap", "args": [{ "var": "i" }, { "var": "best" }] }
+      ]
+    }
+  ],
+  "stars": { "blocks": 6, "steps": 56 }
+}
