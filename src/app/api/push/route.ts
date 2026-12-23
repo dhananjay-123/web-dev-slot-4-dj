@@ -6,7 +6,7 @@ import { isPushAddress } from "@/server/pushHosts";
 
 const key = z.string().regex(/^[\w-]+=*$/);
 const deviceSchema = z.object({
-  endpoint: z.string().max(1000).refine(isPushAddress),
+  endpoint: z.string().max(1000).refine(isPushAddress).transform((e) => new URL(e).href),
   keys: z.object({ p256dh: key.max(200), auth: key.max(100) }),
 });
 const MAX_DEVICES = 10;

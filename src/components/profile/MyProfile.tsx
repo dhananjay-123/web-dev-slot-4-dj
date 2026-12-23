@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import type { LevelSummary } from "@/levels/types";
 import { accountsOpen, HEROES, type Me } from "@/lib/platform";
-import { useMe } from "@/lib/remote";
+import { reloadMe, useMe } from "@/lib/remote";
 import { isDue, strength, STRENGTHS } from "@/lib/review";
 import { shortDate } from "@/lib/stats";
 import { useSaved, useToday } from "@/lib/useSaved";
@@ -27,6 +27,9 @@ export function MyProfile({ levels }: { levels: LevelSummary[] }) {
   const stars: Record<string, number> = { ...me?.stars };
   for (const [slug, n] of Object.entries(saved.stars)) stars[slug] = Math.max(n, stars[slug] ?? 0);
 
+  const days: Record<string, number> = { ...me?.days };
+  for (const [day, n] of Object.entries(saved.days)) days[day] = Math.max(n, days[day] ?? 0);
+
   return (
     <div className="grid gap-6">
       <Suspense><Problem /></Suspense>
@@ -38,7 +41,7 @@ export function MyProfile({ levels }: { levels: LevelSummary[] }) {
           hero: me?.hero ?? 0,
           place: me?.place ?? null,
           stars,
-          days: saved.days,
+          days,
           subtitle: me ? <Link href={`/u/${me.username}`} className="text-mint underline underline-offset-4">See your public profile</Link> : "Saved on this device",
         }}
       >
@@ -46,7 +49,7 @@ export function MyProfile({ levels }: { levels: LevelSummary[] }) {
         <Memory levels={levels} today={today} />
       </ProfileView>
       <Recent levels={levels} />
-      <Account key={me?.username} me={me} />
+      <Account key={me?.id} me={me} />
     </div>
   );
 }
@@ -110,6 +113,7 @@ function Recent({ levels }: { levels: LevelSummary[] }) {
 
 function Account({ me }: { me: Me | null }) {
   const [hero, setHero] = useState(me?.hero ?? 0);
+  const [name, setName] = useState(me?.username ?? "");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   if (!accountsOpen) return <p className="text-muted">Accounts and rankings open soon. Until then your progress stays in this browser.</p>;
@@ -128,10 +132,14 @@ function Account({ me }: { me: Me | null }) {
   return (
     <section aria-labelledby="account" className="panel p-4 sm:p-5">
       <h2 id="account" className="mb-4 font-pixel text-2xl">Account</h2>
-      <form action={async (form) => setMessage(await saveProfile(form))} className="grid gap-5">
+      <form action={async (form) => {
+        const answer = await saveProfile(form);
+        if (answer.ok) await reloadMe();
+        setMessage(answer);
+      }} className="grid gap-5">
         <div className="grid max-w-sm gap-1.5">
           <label htmlFor="name" className="font-semibold">Name</label>
-          <input id="name" name="username" defaultValue={me.username} required minLength={3} maxLength={20} pattern="[a-z0-9][a-z0-9\-]{1,18}[a-z0-9]" autoCapitalize="none" className="field" aria-describedby="name-help" />
+          <input id="name" name="username" value={name} onChange={(e) => setName(e.target.value)} required minLength={3} maxLength={20} pattern="[a-z0-9][a-z0-9\-]{1,18}[a-z0-9]" autoCapitalize="none" className="field" aria-describedby="name-help" />
           <span id="name-help" className="text-sm text-muted">3 to 20 lowercase letters, numbers or dashes.</span>
         </div>
         <fieldset>

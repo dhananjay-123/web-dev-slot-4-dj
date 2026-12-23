@@ -47,12 +47,14 @@ export interface News {
 
 /** The signed-in player. */
 export interface Me {
+  id: string;
   username: string;
   hero: number;
   admin: boolean;
   place: number | null;
   /** Stars the server has confirmed, for each level. */
   stars: Record<string, number>;
+  days: Record<string, number>;
 }
 
 export const USERNAME = /^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/;

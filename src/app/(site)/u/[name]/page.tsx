@@ -23,8 +23,8 @@ export default async function PlayerPage({ params }: PageProps<"/u/[name]">) {
   return (
     <ProfileView
       levels={getPacks().flatMap((p) => p.levels)}
-      // The server counts days in UTC.
-      today={new Date().toISOString().slice(0, 10)}
+      // The server counts Indian days. This format gives 2026-12-23.
+      today={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}
       data={{
         name: player.username,
         hero: player.hero,

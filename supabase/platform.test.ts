@@ -67,6 +67,7 @@ describe("nobody can give themselves", () => {
   it.each([
     ["points", `insert into public.solves values ('${ANA}', 'x', 3, 999, 1, 1)`],
     ["points through the server's function", `select public.record_solve('${ANA}', 'x', 3, 999, 1, 1)`],
+    ["runs", `select public.count_runs('${ANA}', -5)`],
     ["event points", `insert into public.event_solves values (1, '${ANA}', 'x', 3, 999)`],
     ["activity", `insert into public.activity values ('${ANA}')`],
     ["admin rights", `insert into public.admins values ('${ANA}')`],
@@ -102,8 +103,8 @@ describe("scores", () => {
 
   it("stop counting after the daily limit", async () => {
     await db.exec(`insert into public.activity (user_id, runs) values ('${ANA}', 500)`);
-    expect(await solve(ANA, "a", 30)).toEqual([{ ok: false }]);
-    expect(await as(null, "select * from public.solves")).toEqual([]);
+    expect(await as("server", `select public.count_runs('${ANA}', 1) ok`)).toEqual([{ ok: false }]);
+    expect(await as("server", `select public.count_runs('${BEN}', 5) ok`)).toEqual([{ ok: true }]);
   });
 });
 
@@ -143,6 +144,7 @@ describe("news", () => {
 it("gives admins their numbers", async () => {
   await solve(ANA, "a", 30, 10, 3);
   await solve(BEN, "a", 20, 10, 2);
+  await as("server", `select public.count_runs(id, 1) from public.profiles where username <> 'ben'`);
   const [{ stats }] = await as<{ stats: Record<string, unknown> }>(BOSS, "select public.admin_stats() stats");
   expect(stats).toMatchObject({ players: 3, solves: 2, subscribers: 0, levels: { a: { solved: 2, stars: 2.5 } } });
   expect(stats.days).toHaveLength(14);

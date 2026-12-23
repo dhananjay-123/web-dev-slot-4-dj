@@ -36,10 +36,10 @@ create table public.solves (
 );
 create index solves_by_level on public.solves (level_slug, steps, blocks, improved_at);
 
--- Solutions sent per day, for the activity calendar and the daily limit.
+-- Solutions sent per day, for the activity calendar and the daily limit. Days are Indian days.
 create table public.activity (
   user_id uuid not null references public.profiles on delete cascade,
-  day date not null default (now() at time zone 'utc')::date,
+  day date not null default (now() at time zone 'Asia/Kolkata')::date,
   runs int not null default 1,
   primary key (user_id, day)
 );
@@ -114,20 +114,20 @@ end $$;
 create trigger create_profile after insert on auth.users
 for each row execute function public.create_profile();
 
--- Saves a result the server has checked. Returns false over the daily limit.
-create function public.record_solve(p_user uuid, p_level text, p_stars int, p_points int, p_blocks int, p_steps int)
-returns boolean language plpgsql security definer set search_path = ''
+-- Counts solutions before they are checked, because checking is what costs. False means over the daily limit.
+create function public.count_runs(p_user uuid, p_runs int)
+returns boolean language sql security definer set search_path = ''
 as $$
-declare
-  today int;
-begin
-  insert into public.activity as a (user_id) values (p_user)
-  on conflict (user_id, day) do update set runs = a.runs + 1
-  returning runs into today;
-  if today > 500 then
-    return false;
-  end if;
+  insert into public.activity as a (user_id, runs) values (p_user, p_runs)
+  on conflict (user_id, day) do update set runs = a.runs + excluded.runs
+  returning runs <= 500
+$$;
 
+-- Saves a result the server has checked.
+create function public.record_solve(p_user uuid, p_level text, p_stars int, p_points int, p_blocks int, p_steps int)
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
   insert into public.solves as s (user_id, level_slug, stars, points, blocks, steps)
   values (p_user, p_level, p_stars, p_points, p_blocks, p_steps)
   on conflict (user_id, level_slug) do update
@@ -140,7 +140,6 @@ begin
   on conflict (event_id, user_id, level_slug) do update
   set stars = excluded.stars, points = excluded.points, improved_at = now()
   where excluded.points > e.points;
-  return true;
 end $$;
 
 -- Numbers for the admin page.
@@ -157,7 +156,7 @@ begin
     'subscribers', (select count(distinct user_id) from public.push_subscriptions),
     'days', (
       select jsonb_agg(jsonb_build_object('day', d::date, 'players', (select count(*) from public.activity a where a.day = d::date)) order by d)
-      from generate_series((now() at time zone 'utc')::date - 13, (now() at time zone 'utc')::date, interval '1 day') d
+      from generate_series((now() at time zone 'Asia/Kolkata')::date - 13, (now() at time zone 'Asia/Kolkata')::date, interval '1 day') d
     ),
     'levels', (
       select coalesce(jsonb_object_agg(level_slug, jsonb_build_object('solved', solved, 'stars', stars)), '{}')

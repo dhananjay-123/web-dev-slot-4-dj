@@ -77,7 +77,7 @@ async function rest(req, url, body) {
   const prefer = req.headers.prefer ?? "";
   const [, , , table, fn] = url.pathname.split("/");
   const sql = fn
-    ? `select to_json(public.${name(fn)}(${Object.entries(body ?? {}).map(([k, v]) => `${name(k)} => ${quote(v)}`)})) r`
+    ? `select public.${name(fn)}(${Object.entries(body ?? {}).map(([k, v]) => `${name(k)} => ${quote(v)}`)}) r`
     : query(req.method, table, url.searchParams, body, prefer);
   try {
     const rows = await db.transaction(async (tx) => {

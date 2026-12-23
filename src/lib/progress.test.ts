@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Program } from "@/engine/ast";
-import { getSaved, loadWork, markForgotten, parseSaved, recordRun, saveWork } from "./progress";
+import { getSaved, loadWork, markForgotten, markSent, parseSaved, recordRun, saveWork, setOwner } from "./progress";
 
 const store = new Map<string, string>();
 const program: Program = [{ do: "call", call: "swap", args: [1, 2] }];
@@ -12,6 +12,8 @@ beforeEach(() => {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
     removeItem: (k: string) => void store.delete(k),
+    key: (i: number) => [...store.keys()][i] ?? null,
+    get length() { return store.size; },
   });
 });
 afterEach(() => {
@@ -25,6 +27,42 @@ describe("saved progress", () => {
     win("a", 1, []);
     expect(getSaved()).toMatchObject({ stars: { a: 2 }, programs: { a: program }, days: { "2026-12-23": 2 } });
     expect(getSaved()).toBe(getSaved());
+  });
+
+  it("keeps the shorter of two equal wins", () => {
+    const run = (steps: number, p: Program) => recordRun({ slug: "a", passed: true, stars: 3, blocks: 1, steps }, p, "solved", day);
+    run(5, program);
+    run(9, []);
+    expect(getSaved().programs.a).toEqual(program);
+    run(4, []);
+    expect(getSaved().programs.a).toEqual([]);
+  });
+
+  it("remembers what the account hasn't confirmed", () => {
+    win("a", 3);
+    win("b", 3);
+    const { programs } = getSaved();
+    markSent({ a: programs.a });
+    expect(getSaved().unsent).toEqual(["b"]);
+    markSent({ b: [] });
+    expect(getSaved().unsent).toEqual(["b"]);
+  });
+
+  it("keeps players on a shared computer apart", () => {
+    const work = { blocks: { languageVersion: 0, blocks: [] } };
+    win("a", 3);
+    saveWork("a", work);
+    setOwner("ana");
+    expect(getSaved()).toMatchObject({ stars: { a: 3 }, unsent: ["a"] });
+    expect(loadWork("a")).toEqual(work);
+    setOwner(null);
+    expect(getSaved().stars).toEqual({});
+    expect(loadWork("a")).toBeNull();
+    win("b", 1);
+    setOwner("ben");
+    expect(getSaved().stars).toEqual({ b: 1 });
+    setOwner("ana");
+    expect(getSaved().stars).toEqual({ a: 3 });
   });
 
   it("counts failed runs as practice, but not as solved", () => {
@@ -51,7 +89,7 @@ describe("saved progress", () => {
 
   it.each(["", "not json", "[]", "null", "7", '{"stars":{"a":99,"b":"x"},"days":{"soon":1},"reviews":{"a":1},"recent":[1,{}],"programs":{"a":1}}'])(
     "ignores damaged data: %s",
-    (raw) => expect(parseSaved(raw)).toEqual({ stars: {}, days: {}, reviews: {}, recent: [], programs: {} }),
+    (raw) => expect(parseSaved(raw)).toEqual({ stars: {}, days: {}, reviews: {}, recent: [], programs: {}, marks: {}, unsent: [] }),
   );
 
   it("saves and clears work", () => {

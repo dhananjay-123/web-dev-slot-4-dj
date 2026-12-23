@@ -44,6 +44,11 @@ export async function sendPush(message: { title: string; body: string; url: stri
     if (devices.length < PAGE) break;
     after = devices[devices.length - 1].endpoint;
   }
-  for (let i = 0; i < gone.length; i += AT_ONCE) await db.from("push_subscriptions").delete().in("endpoint", gone.slice(i, i + AT_ONCE));
-  return { sent, failed, removed: gone.length };
+  // One at a time: addresses are long, and a list of them can be too long for a request.
+  let removed = 0;
+  for (let i = 0; i < gone.length; i += AT_ONCE) {
+    const answers = await Promise.all(gone.slice(i, i + AT_ONCE).map((e) => db.from("push_subscriptions").delete().eq("endpoint", e)));
+    removed += answers.filter((a) => !a.error).length;
+  }
+  return { sent, failed, removed };
 }

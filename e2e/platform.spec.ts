@@ -40,6 +40,14 @@ test("a guest's wins move to their account, and count for everyone to see", asyn
   await page.goto("/leaderboard/trading-places");
   await expect(page.getByRole("row", { name: renamed })).toBeVisible();
   expect(await fits(page)).toBe(true);
+
+  // Someone else on the same computer starts from zero.
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { level: 1, name: renamed })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("Newcomer")).toBeVisible();
+  await signIn(page, unique("ben"));
+  await expect(page.getByText("Newcomer")).toBeVisible();
 });
 
 test("the server doesn't take a player's word for it", async ({ page }) => {

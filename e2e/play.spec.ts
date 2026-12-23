@@ -13,7 +13,7 @@ const levels = readdirSync(PACK).filter((f) => /^\d/.test(f)).map((f) => ({
 /** Opens a level with blocks already in place. */
 async function open(page: Page, slug: string, program?: Program) {
   if (program) {
-    await page.addInitScript(([key, work]) => localStorage.setItem(key, work), [`algoblocks:v1:work:${slug}`, JSON.stringify(toWorkspace(program))]);
+    await page.addInitScript(([key, work]) => localStorage.setItem(key, work), [`algoblocks:v1:work::${slug}`, JSON.stringify(toWorkspace(program))]);
   }
   await page.goto(`/play/${slug}`);
   await expect(page.locator(".blocklyFlyout").first()).toBeVisible();
@@ -97,17 +97,17 @@ test("an endless loop stops with an explanation", async ({ page }) => {
 test("work survives a reload, and damaged work doesn't break the level", async ({ page }) => {
   await open(page, "trading-places");
   await toolboxBlock(page, "swap").click();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("algoblocks:v1:work:trading-places"))).toContain("op_swap");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("algoblocks:v1:work::trading-places"))).toContain("op_swap");
   await page.reload();
   await run(page);
   await expect(page.getByText("Level done!")).toBeVisible();
-  await page.evaluate(() => localStorage.setItem("algoblocks:v1:work:trading-places", '{"blocks":{"blocks":[{"type":"nope"}]}}'));
+  await page.evaluate(() => localStorage.setItem("algoblocks:v1:work::trading-places", '{"blocks":{"blocks":[{"type":"nope"}]}}'));
   await page.reload();
   await expect(page.locator(".blocklyBlockCanvas").getByText("when I press Run").first()).toBeVisible();
 });
 
 const blockCount = (page: Page, type: string) =>
-  expect.poll(() => page.evaluate((t) => (localStorage.getItem("algoblocks:v1:work:trading-places") ?? "").split(t).length - 1, `"${type}"`));
+  expect.poll(() => page.evaluate((t) => (localStorage.getItem("algoblocks:v1:work::trading-places") ?? "").split(t).length - 1, `"${type}"`));
 
 test("the trash button deletes the last block touched", async ({ page }) => {
   await open(page, "trading-places");
