@@ -25,6 +25,8 @@ For browser tests, run `pnpm exec playwright install chromium` once, then `pnpm 
 
 Copy a file in `src/levels/packs/01-rows/` and change it. The number in the file name sets the order, and the rest becomes the web address.
 
+The `lesson` is what players keep: write the idea in one or two sentences, a real classic mistake, and questions that a wrong idea would get wrong.
+
 | Field | What it is |
 | --- | --- |
 | `title`, `concept` | Its name and the idea it teaches |

@@ -105,6 +105,13 @@
     @apply border-transparent bg-transparent shadow-none;
   }
 
+  .field {
+    @apply min-h-11 w-full min-w-0 border-2 border-line bg-bg-deep px-3 py-2 text-text;
+  }
+  .field:user-invalid {
+    border-color: var(--color-danger);
+  }
+
   /* Inventory slot: lit from below, like a hole. */
   .slot {
     background: #26382f;

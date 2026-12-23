@@ -5,7 +5,7 @@ A block-coding game that teaches algorithms. Read `docs/ARCHITECTURE.md` before 
 ## Commands
 
 - `pnpm check`: lint, types and unit tests. Run before every commit.
-- `pnpm build && pnpm e2e`: browser tests on four screen sizes. Run when `src/components`, `src/blocks` or `src/app` changes.
+- `pnpm build:e2e && pnpm e2e`: browser tests on four screen sizes. Run when `src/components`, `src/blocks` or `src/app` changes.
 - Use pnpm only.
 
 ## Rules

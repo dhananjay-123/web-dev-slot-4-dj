@@ -12,7 +12,9 @@
 - [x] Levels as JSON, checked by tests
 - [x] Level map, stars, hints and saved progress
 - [x] Level pack 1: eight levels on loops, searching and sorting
-- [x] Blocks as Python and JavaScript
+- [x] Blocks as C++, Python and JavaScript
+- [x] Recaps with complexity, common mistakes and quick checks
+- [x] Revision from memory after 1, 3, 7, 16, 35 and 90 days
 - [ ] Starter issues, then open to contributors
 - [ ] Sound effects, with a mute button
 
@@ -20,6 +22,8 @@
 
 - [ ] Queue world and level pack 2: stacks, queues and BFS
 - [ ] Map world and level pack 3: shortest paths
-- [ ] C++ export
-- [ ] Sign-in, synced progress and leaderboards
+- [x] Profiles with activity, streaks, titles and badges
+- [x] Sign-in, leaderboards, events, news, push and an admin page (needs the keys from [SETUP](SETUP.md) to go live)
+- [ ] Sync revision dates and activity between devices
+- [ ] Level packs for what contests and interviews ask: binary search, two pointers, sliding window, prefix sums
 - [ ] Visual level editor

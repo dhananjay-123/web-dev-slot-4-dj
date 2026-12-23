@@ -30,10 +30,20 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Safe to show in the browser. Everything secret is read in src/server only.
+  env: {
+    ACCOUNTS_OPEN: process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY ? "yes" : "",
+    PUSH_KEY: process.env.VAPID_PUBLIC_KEY ?? "",
+  },
+  // Level files are read from disk to check solutions.
+  outputFileTracingIncludes: { "/api/solves": ["./src/levels/packs/**/*.json"], "/admin": ["./src/levels/packs/**/*.json"] },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+  ],
 };
 
 export default nextConfig;

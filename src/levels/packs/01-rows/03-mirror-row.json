@@ -1,6 +1,7 @@
 {
   "title": "Mirror row",
   "concept": "Counting loops",
+  "difficulty": "easy",
   "story": "Class photo! The photographer wants the whole row flipped around.",
   "task": "Flip the row: first becomes last, last becomes first.",
   "hints": [
@@ -8,6 +9,26 @@
     "When i is 1, the other seat is the last one: students - i + 1.",
     "Stop in the middle! Count i from 1 to students / 2, or you will flip it back."
   ],
+  "lesson": {
+    "idea": "Two pointers: one from each end, moving toward each other until they meet.",
+    "time": "O(n)",
+    "spot": "Pairs from both ends matter: reversing, palindromes, or pair sums in a sorted array.",
+    "trap": "Looping over the whole array. That swaps every pair twice and undoes your work.",
+    "quiz": [
+      {
+        "q": "To reverse n items, how many swaps do you need?",
+        "options": ["n", "n / 2", "n × n"],
+        "answer": 1,
+        "why": "Each swap fixes two places."
+      },
+      {
+        "q": "With seats 1 to n, which seat mirrors seat i?",
+        "options": ["n - i", "n - i + 1", "n + i"],
+        "answer": 1,
+        "why": "Seat 1 must give n: n - 1 + 1 = n. With arrays from 0 it is n - 1 - i."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["count", "var", "math"],
   "ops": ["swap", "students"],

@@ -5,10 +5,10 @@ import type { Program } from "@/engine/ast";
 import { generate, type Language } from "@/engine/codegen";
 import { PixelIcon } from "../ui/PixelIcon";
 
-const LANGUAGES: [Language, string][] = [["python", "Python"], ["javascript", "JavaScript"]];
+const LANGUAGES: [Language, string][] = [["cpp", "C++"], ["python", "Python"], ["javascript", "JavaScript"]];
 
 export function CodeView({ program }: { program: Program }) {
-  const [language, setLanguage] = useState<Language>("python");
+  const [language, setLanguage] = useState<Language>("cpp");
   const [copied, setCopied] = useState(false);
   const code = generate(program, language);
 

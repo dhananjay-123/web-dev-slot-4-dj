@@ -58,7 +58,7 @@ export const loadPacks = cache((): LoadedPack[] => {
 export function getPacks(): Pack[] {
   return loadPacks().map((p) => ({
     ...p,
-    levels: p.levels.map(({ slug, number, file }) => ({ slug, number, title: file.title, concept: file.concept })),
+    levels: p.levels.map(({ slug, number, file }) => ({ slug, number, title: file.title, concept: file.concept, difficulty: file.difficulty })),
   }));
 }
 

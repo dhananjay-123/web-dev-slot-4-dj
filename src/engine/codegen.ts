@@ -1,6 +1,6 @@
 import type { Expr, Program, Stmt } from "./ast";
 
-export type Language = "python" | "javascript";
+export type Language = "cpp" | "python" | "javascript";
 
 /** Higher binds tighter. Used to add only the brackets that are needed. */
 const RANK: Record<string, number> = {
@@ -15,8 +15,9 @@ function expression(e: Expr, lang: Language, outer = 0): string {
   if ("var" in e) return e.var;
   if ("call" in e) return `${e.call}(${(e.args ?? []).map((a) => expression(a, lang)).join(", ")})`;
   const js = lang === "javascript";
+  const python = lang === "python";
   if ("not" in e) {
-    if (js) return `!${expression(e.not, lang, 9)}`;
+    if (!python) return `!${expression(e.not, lang, 9)}`;
     return wrap(`not ${expression(e.not, lang, RANK.not)}`, RANK.not < outer);
   }
   const rank = RANK[e.op];
@@ -24,12 +25,14 @@ function expression(e: Expr, lang: Language, outer = 0): string {
   const left = expression(e.a, lang, rank === 4 ? rank + 1 : rank);
   const right = expression(e.b, lang, rank + 1);
   if (e.op === "/" && js) return `Math.floor(${expression(e.a, lang, rank)} / ${right})`;
-  return wrap(`${left} ${symbol(e.op, js)} ${right}`, rank < outer);
+  return wrap(`${left} ${symbol(e.op, lang)} ${right}`, rank < outer);
 }
 
-function symbol(op: string, js: boolean): string {
-  if (js) return { and: "&&", or: "||", "==": "===", "!=": "!==" }[op] ?? op;
-  return op === "/" ? "//" : op;
+function symbol(op: string, lang: Language): string {
+  if (lang === "python") return op === "/" ? "//" : op;
+  if (op === "and") return "&&";
+  if (op === "or") return "||";
+  return lang === "javascript" && (op === "==" || op === "!=") ? `${op}=` : op;
 }
 
 function wrap(code: string, needed: boolean): string {
@@ -42,9 +45,10 @@ function plusOne(e: Expr, lang: Language): string {
   return `${expression(e, lang, RANK["+"])} + 1`;
 }
 
-/** Turns a program into readable Python or JavaScript. */
+/** Turns a program into readable code. JavaScript and C++ share their shape: `js` below means both. */
 export function generate(program: Program, lang: Language): string {
-  const js = lang === "javascript";
+  const js = lang !== "python";
+  const declare = lang === "cpp" ? "int" : "let";
   const lines: string[] = [];
   const declared = new Set<string>();
   let repeatDepth = 0;
@@ -68,8 +72,8 @@ export function generate(program: Program, lang: Language): string {
       case "repeat": {
         const k = repeatDepth ? `_${repeatDepth}` : "_";
         const head = staysSame(s.times, s.body)
-          ? `for (let ${k} = 0; ${k} < ${x(s.times, 5)}; ${k}++)`
-          : `for (let ${k} = ${x(s.times)}; ${k} > 0; ${k}--)`;
+          ? `for (${declare} ${k} = 0; ${k} < ${x(s.times, 5)}; ${k}++)`
+          : `for (${declare} ${k} = ${x(s.times)}; ${k} > 0; ${k}--)`;
         repeatDepth += 1;
         braces(js ? head : `for _ in range(${x(s.times)})`, s.body, depth);
         repeatDepth -= 1;
@@ -78,7 +82,7 @@ export function generate(program: Program, lang: Language): string {
       case "count":
         if (js && !(staysSame(s.to, s.body) && !assigned(s.body).has(s.var) && onlyInsideOwnLoop(program, s.var))) {
           // A plain loop would act differently here, so count separately.
-          emit(depth, `for (let _${s.var} = ${x(s.from)}, _end = ${x(s.to)}; _${s.var} <= _end; _${s.var}++) {`);
+          emit(depth, `for (${declare} _${s.var} = ${x(s.from)}, _end = ${x(s.to)}; _${s.var} <= _end; _${s.var}++) {`);
           emit(depth + 1, `${s.var} = _${s.var};`);
           body(s.body, depth + 1);
           emit(depth, "}");
@@ -119,7 +123,7 @@ export function generate(program: Program, lang: Language): string {
   // Variables start at 0 in the game and live for the whole program, so
   // declare them up front instead of inside loops.
   collectVars(program, declared);
-  if (js && declared.size) emit(0, `let ${[...declared].map((v) => `${v} = 0`).join(", ")};`);
+  if (js && declared.size) emit(0, `${declare} ${[...declared].map((v) => `${v} = 0`).join(", ")};`);
   if (!js) for (const v of readBeforeSet(program)) emit(0, `${v} = 0`);
   for (const s of program) statement(s, 0);
   return lines.join("\n");

@@ -1,10 +1,19 @@
 # AlgoBlocks
 
-**Learn algorithms by playing them.**
+**DSA you can see, play and remember.**
 
 ![AlgoBlocks thumbnail](public/thumbnail.png)
 
 AlgoBlocks is a blocky, pixel-style browser game where every level is a small campus problem. You snap together drag-and-drop logic blocks, press **Run**, and watch the scene act out your algorithm one step at a time. Hidden test cases check your answer, and wrong logic ends in a funny fail moment that shows exactly where it broke.
+
+## Why
+
+Many students in India clear a tough entrance exam and then get stuck on data structures, algorithms and competitive programming. Solutions make sense while reading them and are gone a week later. AlgoBlocks works on that gap:
+
+- **See it:** every step of your algorithm is acted out, so an index or a loop is something you can watch.
+- **Know when to use it:** after each win you get the idea, its time complexity, how to spot it and the classic mistake, with a quick check. Your blocks are also shown as C++, Python and JavaScript.
+- **Keep it:** levels come back after 1, 3, 7, 16, 35 and 90 days, and you rebuild them from memory on an empty board.
+- **Keep going:** streaks, badges, rankings and timed events.
 
 > Built for Open Source Code Camp 2.0 (Web Dev, slot 4).
 
@@ -28,7 +37,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. To work on accounts, rankings or the admin page, use `pnpm dev:full`, which needs no keys. [Setup](docs/SETUP.md) explains how to go live.
 
 ## Tech stack
 
@@ -39,6 +48,7 @@ Then open http://localhost:3000.
 | Block editor | Blockly |
 | Running programs | Our own small interpreter, with no `eval` |
 | Game scene | HTML Canvas, with pixel art made in code |
+| Accounts and data | Supabase (Postgres with row level security), web push |
 | Tests | Vitest and Playwright |
 
 [How it works](docs/ARCHITECTURE.md) explains the parts, and [the plan](docs/PLAN.md) shows what's done and what's next.

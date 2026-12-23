@@ -1,12 +1,33 @@
 {
   "title": "Only if needed",
   "concept": "If",
+  "difficulty": "easy",
   "story": "Smaller number first. But some pairs are already right, so don’t swap without checking!",
   "task": "Put the smaller number in seat 1.",
   "hints": [
     "Ask a question before you swap: is seat 1 bigger than seat 2?",
     "Put “seat 1 > seat 2” in the gap of the “if” block, and “swap” inside it."
   ],
+  "lesson": {
+    "idea": "Compare first, then act. Every comparison sort is built from this one step.",
+    "time": "O(1)",
+    "spot": "The right action depends on the data, not on the position.",
+    "trap": "Testing only one example. A program that always swaps looks correct on [8, 3] and breaks on [2, 6].",
+    "quiz": [
+      {
+        "q": "Which test catches a program that always swaps?",
+        "options": ["[9, 4]", "[2, 6]", "[8, 3]"],
+        "answer": 1,
+        "why": "It is already in order, so swapping breaks it."
+      },
+      {
+        "q": "For [5, 5], should “if a > b, swap” swap?",
+        "options": ["No, equal is not bigger", "Yes, always", "Only the first time"],
+        "answer": 0,
+        "why": "Leaving equal items alone is what makes a sort stable."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["if"],
   "ops": ["swap", "bigger"],

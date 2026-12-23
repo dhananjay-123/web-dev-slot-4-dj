@@ -31,19 +31,51 @@ const stmt: z.ZodType<Stmt> = z.lazy(() =>
   ]),
 );
 
+/** A whole program, as sent by a player. */
+export const programSchema = z.array(stmt).min(1).max(60);
+
 export const LOGIC_BLOCKS = [
   "repeat", "count", "while", "if", "if_else", "set", "change", "var", "compare", "math", "logic", "not",
 ] as const;
+
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+
+/** What to remember, shown after winning and when revising. */
+const lesson = z.strictObject({
+  idea: z.string().min(10).max(200),
+  /** Time complexity, such as "O(n)". */
+  time: z.string().regex(/^O\(.+\)$/),
+  /** How to recognize a problem that needs this. */
+  spot: z.string().min(10).max(200),
+  /** The classic mistake. */
+  trap: z.string().min(10).max(200),
+  quiz: z
+    .array(
+      z
+        .strictObject({
+          q: z.string().min(5).max(140),
+          options: z.array(z.string().min(1).max(80)).min(2).max(4),
+          /** Index of the right option. */
+          answer: z.number().int().min(0),
+          why: z.string().min(5).max(160),
+        })
+        .refine((x) => x.answer < x.options.length, "answer must be one of the options"),
+    )
+    .min(2)
+    .max(4),
+});
 
 const common = {
   title: z.string().min(3).max(28),
   /** The idea being taught, such as "Loops". */
   concept: z.string().min(2).max(24),
+  difficulty: z.enum(DIFFICULTIES),
   /** One or two sentences that set the scene. */
   story: z.string().min(10).max(200),
   /** What to do, in one line. Always visible while playing. */
   task: z.string().min(5).max(90),
   hints: z.array(z.string().min(5).max(200)).min(1).max(4),
+  lesson,
   /** General blocks in the toolbox. */
   blocks: z.array(z.enum(LOGIC_BLOCKS)),
   /** World blocks in the toolbox. */

@@ -45,7 +45,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # Without any keys, as on a fresh deployment.
       - run: pnpm build
+      - run: pnpm build:e2e
       - run: pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()

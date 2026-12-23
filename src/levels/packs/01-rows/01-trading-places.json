@@ -1,12 +1,37 @@
 {
   "title": "Trading places",
   "concept": "First block",
+  "difficulty": "easy",
   "story": "Two students sat in each other’s seats. Sort it out before the teacher looks up.",
   "task": "Make the two students trade places.",
   "hints": [
     "Drag the “swap” block and snap it under “when I press Run”.",
     "Swap seat 1 and seat 2, then press Run."
   ],
+  "lesson": {
+    "idea": "A swap changes two places at once. In most languages you need a third variable, or swap(a, b).",
+    "time": "O(1)",
+    "spot": "Two items are in each other’s place.",
+    "trap": "Writing a = b; b = a. The first value is lost before you can copy it.",
+    "quiz": [
+      {
+        "q": "What goes wrong with a = b; b = a?",
+        "options": [
+          "Nothing, it swaps them",
+          "Both end up with b’s old value",
+          "Both end up with a’s old value"
+        ],
+        "answer": 1,
+        "why": "a is overwritten first, so its old value is gone."
+      },
+      {
+        "q": "How does the time for one swap grow with the size of the array?",
+        "options": ["It doesn’t", "It doubles", "It grows with n"],
+        "answer": 0,
+        "why": "A swap touches two places, however long the array is: O(1)."
+      }
+    ]
+  },
   "world": "row",
   "blocks": [],
   "ops": ["swap"],

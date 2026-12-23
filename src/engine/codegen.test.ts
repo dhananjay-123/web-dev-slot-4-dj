@@ -38,6 +38,24 @@ describe("code export", () => {
     );
   });
 
+  it("writes C++ that contest players will recognize", () => {
+    expect(generate(bubble, "cpp")).toBe(
+      [
+        "int i = 0;",
+        "for (int _ = 0; _ < students(); _++) {",
+        "  for (i = 1; i <= students() - 1; i++) {",
+        "    if (bigger(i, i + 1)) {",
+        "      swap(i, i + 1);",
+        "    }",
+        "  }",
+        "}",
+      ].join("\n"),
+    );
+    expect(generate([{ do: "if", cond: { op: "and", a: { op: "==", a: 7, b: 1 }, b: { not: { op: "!=", a: 1, b: { op: "/", a: 4, b: 2 } } } }, then: [] }], "cpp")).toBe(
+      "if (7 == 1 && !(1 != 4 / 2)) {\n}",
+    );
+  });
+
   it("writes JavaScript that gives the same result as the game", () => {
     const values = [5, 2, 9, 1, 7];
     const game = run(bubble, row, { values }).end.seats.map((s) => s.value);

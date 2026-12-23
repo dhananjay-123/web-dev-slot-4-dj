@@ -1,6 +1,7 @@
 {
   "title": "Back of the line",
   "concept": "Loop + if",
+  "difficulty": "medium",
   "story": "The student with the biggest number should end up at the back. You can only compare neighbours.",
   "task": "Move the biggest number to the last seat.",
   "hints": [
@@ -8,6 +9,26 @@
     "If the left one is bigger, swap them. The biggest number rides along to the end.",
     "The last pair is students - 1 and students, so count to students - 1."
   ],
+  "lesson": {
+    "idea": "One pass over neighbours carries the biggest item to the end.",
+    "time": "O(n)",
+    "spot": "You need the maximum moved to the end, using only neighbours.",
+    "trap": "Running i up to n. Then i + 1 is outside the array, a classic runtime error.",
+    "quiz": [
+      {
+        "q": "The loop compares i with i + 1. Where must i stop?",
+        "options": ["At n", "At n - 1", "At n + 1"],
+        "answer": 1,
+        "why": "At i = n there is no neighbour on the right."
+      },
+      {
+        "q": "After one pass, what is certain?",
+        "options": ["The row is sorted", "The smallest is first", "The biggest is last"],
+        "answer": 2,
+        "why": "Only the biggest is sure to be in its final place."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["count", "if", "var", "math"],
   "ops": ["swap", "bigger", "students"],

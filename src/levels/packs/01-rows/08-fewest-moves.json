@@ -1,6 +1,7 @@
 {
   "title": "Fewest moves",
   "concept": "Selection sort",
+  "difficulty": "hard",
   "story": "The floor is being mopped, so moving is a mess. Look as much as you like, but swap as little as you can.",
   "task": "Sort the row, with fewer swaps than students.",
   "hints": [
@@ -8,6 +9,32 @@
     "Then do the same for seat 2, looking only at the seats after it.",
     "For each seat i: set best to i, count j from i + 1 to students, and if seat best > seat j, set best to j. Then swap i and best."
   ],
+  "lesson": {
+    "idea": "Selection sort: find the smallest of the rest, and put it in place with one swap.",
+    "time": "O(n²)",
+    "spot": "Moving items is expensive, but comparing them is cheap.",
+    "trap": "Swapping every time you find something smaller. Remember its place, and swap once at the end.",
+    "quiz": [
+      {
+        "q": "At most how many swaps does selection sort make?",
+        "options": ["n - 1", "n log n", "n²"],
+        "answer": 0,
+        "why": "One for each place, and the last item is then right by itself."
+      },
+      {
+        "q": "The array is already sorted. How many comparisons does it make?",
+        "options": ["None", "About n", "Still about n² / 2"],
+        "answer": 2,
+        "why": "It always looks through the rest, so its best case is O(n²) too."
+      },
+      {
+        "q": "Which sort can stop early on a sorted array?",
+        "options": ["Selection sort", "Bubble sort, if a pass made no swaps"],
+        "answer": 1,
+        "why": "A pass without swaps proves the array is sorted."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["repeat", "count", "if", "var", "set", "math", "compare"],
   "ops": ["swap", "bigger", "students"],

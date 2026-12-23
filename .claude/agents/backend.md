@@ -1,10 +1,10 @@
 ---
 name: backend
-description: Database, sign-in, caching and leaderboard work, once Phase 3 starts.
+description: Database, sign-in, caching, leaderboard, event and push work.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: opus
 ---
-Read "Later: accounts and leaderboards" in `docs/ARCHITECTURE.md` first. Its rules are not optional.
+Read "Accounts" in `docs/ARCHITECTURE.md` first. Its rules are not optional.
 
 - Row level security on every table in the same migration that creates it, with a test that one user can't read or change another's rows.
 - Check the user on the server. Validate every input with zod.

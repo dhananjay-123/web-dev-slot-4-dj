@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getStars, loadWork, parseStars, saveStars, saveWork } from "./progress";
+import type { Program } from "@/engine/ast";
+import { getSaved, loadWork, markForgotten, parseSaved, recordRun, saveWork } from "./progress";
 
 const store = new Map<string, string>();
+const program: Program = [{ do: "call", call: "swap", args: [1, 2] }];
+const day = new Date(2026, 11, 23, 12);
+const win = (slug: string, stars: number, p = program, now = day) => recordRun({ slug, passed: true, stars, blocks: 1, steps: 2 }, p, "solved", now);
 
 beforeEach(() => {
   vi.stubGlobal("localStorage", {
@@ -15,18 +19,40 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("progress", () => {
-  it("keeps the best star count", () => {
-    saveStars("a", 2);
-    saveStars("a", 1);
-    saveStars("b", 3);
-    expect(getStars()).toEqual({ a: 2, b: 3 });
-    expect(getStars()).toBe(getStars());
+describe("saved progress", () => {
+  it("keeps the best stars and the program that earned them", () => {
+    win("a", 2);
+    win("a", 1, []);
+    expect(getSaved()).toMatchObject({ stars: { a: 2 }, programs: { a: program }, days: { "2026-12-23": 2 } });
+    expect(getSaved()).toBe(getSaved());
   });
 
-  it.each(["", "not json", "[]", "null", '{"a":99,"b":"x","c":0}'])("ignores damaged data: %s", (raw) => {
-    expect(parseStars(raw)).toEqual({});
+  it("counts failed runs as practice, but not as solved", () => {
+    recordRun({ slug: "a", passed: false, stars: 0, blocks: 1, steps: 2 }, program, "solved", day);
+    expect(getSaved()).toMatchObject({ stars: {}, reviews: {}, days: { "2026-12-23": 1 } });
+    expect(getSaved().recent).toHaveLength(1);
   });
+
+  it("plans the first revision for tomorrow, and starts over when forgotten", () => {
+    win("a", 3);
+    expect(getSaved().reviews.a).toEqual({ step: 0, due: "2026-12-24" });
+    const tomorrow = new Date(2026, 11, 24, 9);
+    recordRun({ slug: "a", passed: true, stars: 3, blocks: 1, steps: 2 }, program, "remembered", tomorrow);
+    expect(getSaved().reviews.a).toEqual({ step: 1, due: "2026-12-27" });
+    markForgotten("a", tomorrow);
+    expect(getSaved().reviews.a).toEqual({ step: 0, due: "2026-12-25" });
+  });
+
+  it("keeps a short history", () => {
+    for (let k = 0; k < 30; k++) win(`l${k}`, 1);
+    expect(getSaved().recent).toHaveLength(20);
+    expect(getSaved().recent[0].slug).toBe("l29");
+  });
+
+  it.each(["", "not json", "[]", "null", "7", '{"stars":{"a":99,"b":"x"},"days":{"soon":1},"reviews":{"a":1},"recent":[1,{}],"programs":{"a":1}}'])(
+    "ignores damaged data: %s",
+    (raw) => expect(parseSaved(raw)).toEqual({ stars: {}, days: {}, reviews: {}, recent: [], programs: {} }),
+  );
 
   it("saves and clears work", () => {
     const work = { blocks: { languageVersion: 0, blocks: [] } };
@@ -39,7 +65,7 @@ describe("progress", () => {
   it("keeps working when storage is blocked", () => {
     const blocked = () => { throw new Error("blocked"); };
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, removeItem: blocked });
-    expect(() => saveStars("a", 3)).not.toThrow();
+    expect(() => win("a", 3)).not.toThrow();
     expect(loadWork("a")).toBeNull();
   });
 });

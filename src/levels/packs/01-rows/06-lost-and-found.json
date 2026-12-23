@@ -1,12 +1,33 @@
 {
   "title": "Lost and found",
   "concept": "Linear search",
+  "difficulty": "medium",
   "story": "A student left their bag in the lab. You know their number, but everyone’s number is covered.",
   "task": "Pick the student with the wanted number.",
   "hints": [
     "You can’t see the numbers, so check every seat with a “count” loop.",
     "If the number at seat i = wanted number, pick seat i."
   ],
+  "lesson": {
+    "idea": "Linear search: check one by one, and stop as soon as you find it.",
+    "time": "O(n)",
+    "spot": "The data has no order you could use. If it is sorted, think of binary search instead.",
+    "trap": "Going on after finding it, or never handling “it isn’t there”.",
+    "quiz": [
+      {
+        "q": "Worst case for n items?",
+        "options": ["1 check", "n / 2 checks", "n checks"],
+        "answer": 2,
+        "why": "The item may be the last one."
+      },
+      {
+        "q": "When can you do better than checking one by one?",
+        "options": ["When the data is sorted", "When the numbers are small", "Never"],
+        "answer": 0,
+        "why": "Sorted data allows binary search in O(log n)."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["count", "while", "if", "var", "compare", "math", "set", "change"],
   "ops": ["pick", "number_at", "target", "students"],

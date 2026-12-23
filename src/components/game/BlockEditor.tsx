@@ -24,6 +24,8 @@ export interface BlockEditorHandle {
 interface Props {
   ref: Ref<BlockEditorHandle>;
   level: Level;
+  /** Start with nothing and save nothing: the player is recalling the answer. */
+  fromMemory: boolean;
   /** Puts the toolbox at the bottom, for narrow screens. */
   compact: boolean;
   /** Block that is running now. */
@@ -41,7 +43,7 @@ const allWorlds = Object.values(worlds) as unknown as AnyWorld[];
 const save = (ws: Blockly.WorkspaceSvg) => Blockly.serialization.workspaces.save(ws) as WorkspaceJson;
 
 /** Saved work can be damaged or from an older version. Fall back to the start. */
-function load(ws: Blockly.WorkspaceSvg, level: Level, saved: WorkspaceJson | null) {
+function load(ws: Blockly.WorkspaceSvg, level: Level, starter: Program, saved: WorkspaceJson | null) {
   if (saved) {
     try {
       Blockly.serialization.workspaces.load(saved, ws);
@@ -50,7 +52,7 @@ function load(ws: Blockly.WorkspaceSvg, level: Level, saved: WorkspaceJson | nul
       saveWork(level.slug, null);
     }
   }
-  Blockly.serialization.workspaces.load(toWorkspace(level.starter), ws);
+  Blockly.serialization.workspaces.load(toWorkspace(starter), ws);
 }
 
 /** Zooms out a little if the program is wider than the space it has. */
@@ -63,7 +65,7 @@ function showAll(ws: Blockly.WorkspaceSvg) {
   ws.scroll(12 - left * ws.scale, 12 - top * ws.scale);
 }
 
-export default function BlockEditor({ ref, level, compact, activeId, errorId, onEdit, onReady }: Props) {
+export default function BlockEditor({ ref, level, fromMemory, compact, activeId, errorId, onEdit, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const workspace = useRef<Blockly.WorkspaceSvg>(null);
   /** Last block touched. Buttons take the focus, which clears Blockly's own selection. */
@@ -106,7 +108,7 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
     toolbox.getFlyoutScale = () => (compact ? 0.72 : el.clientHeight < 420 ? 0.62 : 0.85);
     toolbox.reflow();
     ws.resize();
-    load(ws, level, kept.current ?? loadWork(level.slug));
+    load(ws, level, fromMemory ? [] : level.starter, kept.current ?? (fromMemory ? null : loadWork(level.slug)));
     showAll(ws);
     ws.clearUndo();
     ws.addChangeListener((e) => {
@@ -129,7 +131,7 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
         if (!loaded) notify.current.onReady();
         loaded = true;
       } else if (loaded && !e.isUiEvent) {
-        saveWork(level.slug, save(ws));
+        if (!fromMemory) saveWork(level.slug, save(ws));
         if (JSON.stringify(toProgram(save(ws))) !== lastRead.current) notify.current.onEdit();
       }
     });
@@ -149,7 +151,7 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
       kept.current = save(ws);
       ws.dispose();
     };
-  }, [level, compact]);
+  }, [level, fromMemory, compact]);
 
   useEffect(() => {
     workspace.current?.highlightBlock(activeId ?? null);
@@ -176,9 +178,9 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
     reset() {
       const ws = workspace.current;
       if (!ws) return;
-      saveWork(level.slug, null);
+      if (!fromMemory) saveWork(level.slug, null);
       anchor.current = null;
-      Blockly.serialization.workspaces.load(toWorkspace(level.starter), ws, { recordUndo: true });
+      Blockly.serialization.workspaces.load(toWorkspace(fromMemory ? [] : level.starter), ws, { recordUndo: true });
       showAll(ws);
     },
     undo: () => workspace.current?.undo(false),

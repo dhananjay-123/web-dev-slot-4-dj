@@ -1,6 +1,7 @@
 {
   "title": "Top of the class",
   "concept": "Keep the best",
+  "difficulty": "medium",
   "story": "The prize goes to the highest score. All the scores are covered, so you need to remember the best one yet.",
   "task": "Pick the student with the biggest number.",
   "hints": [
@@ -8,6 +9,30 @@
     "Check each seat i. If seat i > seat best, set best to i.",
     "Pick only once, after the loop has finished."
   ],
+  "lesson": {
+    "idea": "Keep the best so far: remember where the best item is, and update it when you meet a better one.",
+    "time": "O(n)",
+    "spot": "You need a maximum, minimum, or the best of anything, in one pass.",
+    "trap": "Starting best at 0. With only negative numbers, the answer is wrong. Start with the first item.",
+    "quiz": [
+      {
+        "q": "What is a safe starting value for the maximum of an array?",
+        "options": ["0", "The first item", "100"],
+        "answer": 1,
+        "why": "It is really in the array, so it can’t be a false answer."
+      },
+      {
+        "q": "Why store the position and not just the value?",
+        "options": [
+          "It is faster",
+          "You can still get the value, and also know where it is",
+          "Values can’t be stored"
+        ],
+        "answer": 1,
+        "why": "a[best] gives the value back at any time."
+      }
+    ]
+  },
   "world": "row",
   "blocks": ["count", "if", "var", "set", "math"],
   "ops": ["pick", "bigger", "students"],

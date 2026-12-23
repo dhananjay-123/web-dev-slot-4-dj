@@ -1,5 +1,7 @@
 import type { LevelFile } from "./schema";
 
+export type Difficulty = LevelFile["difficulty"];
+
 /** A level as the player's browser gets it: everything but the answer. */
 export type Level = Omit<LevelFile, "solution"> & {
   slug: string;
@@ -12,6 +14,7 @@ export interface LevelSummary {
   number: number;
   title: string;
   concept: string;
+  difficulty: Difficulty;
 }
 
 export interface Pack {

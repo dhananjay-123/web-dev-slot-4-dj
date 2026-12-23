@@ -51,6 +51,7 @@ test("tapping builds a nested program", async ({ page }) => {
   await toolboxBlock(page, "> seat").click();
   await toolboxBlock(page, "swap").click();
   await page.getByRole("button", { name: "Show as code" }).click();
+  await page.getByRole("button", { name: "Python" }).click();
   await expect(page.locator("pre")).toHaveText("if bigger(1, 2):\n    swap(1, 2)");
 });
 

@@ -36,17 +36,37 @@ A run stops after 4,000 recorded moments or 40,000 evaluations. Both matter: a l
 
 ## Speed
 
-- Every page is static. Level files are read while building, so nothing is fetched to play.
+- Pages for playing are static. Level files are read while building, so nothing is fetched to play.
 - The block editor is loaded separately, so the page shows up before it.
 - One animation loop drives each scene, and it doesn't draw while off screen.
-- Zod runs only while building and testing.
+- Zod runs only while building, testing and on the server, never in the browser.
 
-## Later: accounts and leaderboards
+## Learning and revising
 
-Not built yet. When they are:
+- Each level has a `lesson`: the idea, its time complexity, how to recognize it, the classic mistake and a short quiz. It appears after a win.
+- `src/lib/review.ts` decides when a level comes back: after 1, 3, 7, 16, 35 and 90 days. `/revise/<level>` starts with an empty board.
+- Only a revision that is due and solved without looking counts as remembered. "I forgot" starts again at one day.
+- `src/lib/stats.ts` works out points, titles, streaks, the calendar and badges. It is pure, and used for both your own and public profiles.
 
-- **Storage:** everything goes through `src/lib/progress.ts`, so that is the file to extend. Playing without an account must keep working.
-- **Database:** Supabase, with migrations in `supabase/migrations` and row level security on every table from the first migration.
-- **Auth:** check the user on the server for every read and write. Hiding a button is not protection.
-- **Scores:** never accept a score from the browser. Send the program, and run the same engine on the server.
-- **Caching:** level pages stay static. Cache leaderboards for about a minute, and never cache anything personal in a shared cache.
+## Accounts
+
+Playing never needs one. `src/lib/progress.ts` keeps everything in the browser, and signing in sends winning programs along. Without the Supabase variables the site shows "opens soon" and works the same otherwise.
+
+| Path | What happens |
+| --- | --- |
+| Sign in | `/auth/sign-in` → GitHub → Supabase → `/auth/callback` sets the session cookie |
+| Win a level | Browser sends the **program** to `/api/solves`. The server runs it with the same engine and saves the score it got itself |
+| Ranking | Database views, read by pages that are cached for a minute |
+| News and events | An admin writes them at `/admin`. Publishing refreshes the cached pages right away |
+| Push | The admin sends an announcement once. The server encrypts it for each device, and devices that no longer exist are removed |
+
+Rules to keep:
+
+- **Database rights:** every table has row level security from its first migration, with a test that tries to break it in `supabase/platform.test.ts`. Tables start with no rights at all.
+- **The secret key** skips those rules. Only `serverDb()` uses it, and only for scores, devices and marking a push as sent.
+- **Admins** are a separate table that no request can change. Every action checks again on the server; hiding a button is not protection.
+- **Events** count only results made while they run, so everyone starts from zero.
+- **Limits:** 500 checked solutions a day for each player, 60,000 characters a request, 10 devices.
+- **Caching:** never cache anything personal in a shared cache. `/api/me` is `no-store`.
+
+`scripts/local-platform.mjs` stands in for Supabase during development and in browser tests. It runs the real migrations, but it only knows the requests this app makes. Try new kinds of queries on a real project too.

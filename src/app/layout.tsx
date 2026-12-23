@@ -7,11 +7,11 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify" });
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
-const description = "Snap blocks together, press Run, and watch your algorithm come to life in a blocky pixel world.";
+const description = "Build algorithms from blocks, watch them run in a blocky pixel world, and revise them just before you would forget.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site || "http://localhost:3000"),
-  title: { default: "AlgoBlocks: learn algorithms by playing them", template: "%s · AlgoBlocks" },
+  title: { default: "AlgoBlocks: DSA you can see, play and remember", template: "%s · AlgoBlocks" },
   description,
   openGraph: { title: "AlgoBlocks", description, images: "/thumbnail.png", type: "website" },
   twitter: { card: "summary_large_image" },

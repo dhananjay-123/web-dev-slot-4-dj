@@ -19,5 +19,8 @@ export default defineConfig({
     { name: "phone-sideways", use: { ...devices["Pixel 7 landscape"] } },
     { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 }, hasTouch: true } },
   ],
-  webServer: { command: `pnpm start -p ${PORT}`, port: PORT, reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: "node scripts/local-platform.mjs", port: 54321, reuseExistingServer: !process.env.CI },
+    { command: `node --env-file=supabase/local.env node_modules/next/dist/bin/next start -p ${PORT}`, port: PORT, reuseExistingServer: !process.env.CI },
+  ],
 });

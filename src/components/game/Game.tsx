@@ -8,7 +8,11 @@ import { stars } from "@/engine/judge";
 import { judgeLevel, startState } from "@/levels/play";
 import type { Level } from "@/levels/types";
 import { Player } from "@/lib/player";
-import { getServerStars, getStars, saveStars, subscribeStars } from "@/lib/progress";
+import { markForgotten, recordRun } from "@/lib/progress";
+import { sendSolutions, useMe } from "@/lib/remote";
+import { isDue } from "@/lib/review";
+import { pointsFor, shortDate } from "@/lib/stats";
+import { useSaved, useToday } from "@/lib/useSaved";
 import { useMedia } from "@/lib/useMedia";
 import { scenes } from "../scene";
 import { SceneCanvas } from "../scene/SceneCanvas";
@@ -19,6 +23,7 @@ import { PixelIcon } from "../ui/PixelIcon";
 import { Stars } from "../ui/Stars";
 import type { BlockEditorHandle } from "./BlockEditor";
 import { CodeView } from "./CodeView";
+import { Lesson } from "./Lesson";
 import { Transport } from "./Transport";
 
 // The block editor is by far the largest part, so the page shows up first.
@@ -35,20 +40,29 @@ interface Run {
   judgement: ReturnType<typeof judgeLevel>;
   /** Test being shown. */
   test: number;
+  /** Points this run added to the player's total. */
+  gained: number;
+  firstWin: boolean;
 }
+
+type Sheet = "hints" | "code" | "clear" | "lesson" | "forgot";
 
 const testName = (i: number) => (i === 0 ? "This row" : `Secret row ${i}`);
 
-export function Game({ level }: { level: Level }) {
+export function Game({ level, revise = false }: { level: Level; revise?: boolean }) {
   const editor = useRef<BlockEditorHandle>(null);
   const [run, setRun] = useState<Run | null>(null);
+  // Loads the account early, so that a win can be sent to it.
+  useMe();
   const [ready, setReady] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [hints, setHints] = useState(1);
-  const [open, setOpen] = useState<"hints" | "code" | "clear" | null>(null);
+  const [open, setOpen] = useState<Sheet | null>(null);
+  /** Looked at the answer while revising, so this one doesn't count. */
+  const [peeked, setPeeked] = useState(false);
   const [code, setCode] = useState<Program>([]);
   const split = useMedia(SPLIT);
-  const best = useSyncExternalStore(subscribeStars, getStars, getServerStars)[level.slug] ?? 0;
+  const best = useSaved().stars[level.slug] ?? 0;
 
   const verdict = run?.judgement.verdicts[run.test];
   const player = useMemo(() => {
@@ -78,9 +92,16 @@ export function Game({ level }: { level: Level }) {
   function start(how: "play" | "step") {
     const program = readProgram();
     const judgement = judgeLevel(level, program);
-    if (judgement.passed) saveStars(level.slug, stars(judgement, level.stars));
+    const { passed, blocks, steps } = judgement;
+    const earned = stars(judgement, level.stars);
+    if (program.length) {
+      recordRun({ slug: level.slug, passed, stars: earned, blocks, steps }, program, revise && !peeked ? "remembered" : "solved");
+    }
+    // Every win counts, even one that was no better: an event may be on.
+    if (passed) sendSolutions([level.slug]);
     startWith.current = how;
-    setRun({ program, judgement, test: 0 });
+    const gained = Math.max(0, pointsFor(level.difficulty, earned) - pointsFor(level.difficulty, best));
+    setRun({ program, judgement, test: 0, gained, firstWin: passed && best === 0 });
   }
 
   function showTest(test: number) {
@@ -93,7 +114,7 @@ export function Game({ level }: { level: Level }) {
     else start("play");
   }
 
-  function show(what: "hints" | "code" | "clear") {
+  function show(what: Sheet) {
     if (what === "code") setCode(readProgram());
     setOpen(what);
   }
@@ -101,18 +122,24 @@ export function Game({ level }: { level: Level }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
       <header className="flex items-center gap-2 border-b border-line bg-bg-deep px-2 py-1.5 sm:px-4 short:py-0.5">
-        <Link href="/#levels" aria-label="All levels" className="btn btn-quiet btn-icon">
+        <Link href={revise ? "/profile" : "/#levels"} aria-label={revise ? "Back to your profile" : "All levels"} className="btn btn-quiet btn-icon">
           <PixelIcon name="back" />
         </Link>
         <h1 className="min-w-0 truncate font-pixel text-xl sm:text-2xl">
           <span className="mr-1 font-sans font-extrabold text-mint">{level.number}</span> {level.title}
         </h1>
-        <span className="hidden border border-amber/40 bg-amber/10 px-2 py-0.5 text-sm text-amber sm:block">{level.concept}</span>
+        <span className="hidden border border-amber/40 bg-amber/10 px-2 py-0.5 text-sm text-amber sm:block">{revise ? "From memory" : level.concept}</span>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <span className="hidden xs:block"><Stars count={best} /></span>
-          <button type="button" onClick={() => show("hints")} className="btn btn-quiet max-sm:btn-icon" aria-label="Hints">
-            <PixelIcon name="bulb" className="size-4.5 text-amber" /> <span className="max-sm:hidden">Hints</span>
-          </button>
+          {revise ? (
+            <button type="button" onClick={() => show(peeked ? "lesson" : "forgot")} className="btn btn-quiet px-3">
+              <PixelIcon name="bulb" className="size-4.5 text-amber" /> {peeked ? "Recap" : "I forgot"}
+            </button>
+          ) : (
+            <button type="button" onClick={() => show("hints")} className="btn btn-quiet max-sm:btn-icon" aria-label="Hints">
+              <PixelIcon name="bulb" className="size-4.5 text-amber" /> <span className="max-sm:hidden">Hints</span>
+            </button>
+          )}
           <button type="button" onClick={() => show("code")} className="btn btn-quiet max-sm:btn-icon" aria-label="Show as code">
             <PixelIcon name="code" className="size-4.5 text-aqua" /> <span className="max-sm:hidden">Code</span>
           </button>
@@ -130,7 +157,7 @@ export function Game({ level }: { level: Level }) {
             described={moment.after}
             className="h-[27dvh] min-h-40 w-full split:h-auto split:min-h-24 split:flex-1 short:min-h-20"
           />
-          <Status level={level} run={run} finished={finished} won={won} onShowTest={showTest} />
+          <Status level={level} run={run} finished={finished} won={won} revise={revise} peeked={peeked} onShowTest={showTest} onLesson={() => show("lesson")} />
           <Transport
             view={view}
             ready={ready}
@@ -150,6 +177,7 @@ export function Game({ level }: { level: Level }) {
             <BlockEditor
               ref={editor}
               level={level}
+              fromMemory={revise}
               compact={!split}
               activeId={finished ? undefined : moment.frame?.blockId}
               errorId={finished ? verdict?.blockId : undefined}
@@ -188,6 +216,30 @@ export function Game({ level }: { level: Level }) {
           <button type="button" onClick={() => setHints(hints + 1)} className="btn btn-main mt-5">Show another hint</button>
         )}
       </Dialog>
+      <Dialog open={open === "lesson"} title="Remember this" onClose={() => setOpen(null)}>
+        <Lesson lesson={level.lesson} />
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          {run && <button type="button" onClick={() => show("code")} className="btn"><PixelIcon name="code" /> See it as C++</button>}
+          {won && <NextLink level={level} revise={revise} />}
+        </div>
+      </Dialog>
+      <Dialog open={open === "forgot"} title="Forgot it?" onClose={() => setOpen(null)}>
+        <p className="text-muted">That’s normal, and exactly why you revise. You’ll see the idea again, and this level comes back tomorrow.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={() => setOpen(null)} className="btn">Let me try more</button>
+          <button
+            type="button"
+            onClick={() => {
+              markForgotten(level.slug);
+              setPeeked(true);
+              setOpen("lesson");
+            }}
+            className="btn btn-main"
+          >
+            Show me the idea
+          </button>
+        </div>
+      </Dialog>
       <Dialog open={open === "code"} title="Your blocks as code" onClose={() => setOpen(null)}>
         {open === "code" && <CodeView program={code} />}
       </Dialog>
@@ -212,11 +264,33 @@ export function Game({ level }: { level: Level }) {
   );
 }
 
-function Status({ level, run, finished, won, onShowTest }: {
+/** Where to go after winning: the next level, or the next thing to revise. */
+function NextLink({ level, revise }: { level: Level; revise: boolean }) {
+  const { reviews } = useSaved();
+  const today = useToday();
+  if (!revise) {
+    return (
+      <Link href={level.next ? `/play/${level.next}` : "/#levels"} className="btn btn-main">
+        {level.next ? "Next level" : "All levels"} <PixelIcon name="play" />
+      </Link>
+    );
+  }
+  const due = today && Object.keys(reviews).find((slug) => slug !== level.slug && isDue(reviews[slug], today));
+  return (
+    <Link href={due ? `/revise/${due}` : "/profile"} className="btn btn-main">
+      {due ? "Revise next" : "Done for today"} <PixelIcon name="play" />
+    </Link>
+  );
+}
+
+function Status({ level, run, finished, won, revise, peeked, onShowTest, onLesson }: {
   level: Level;
   run: Run | null;
   finished: boolean;
   won: boolean;
+  revise: boolean;
+  peeked: boolean;
+  onLesson: () => void;
   onShowTest: (test: number) => void;
 }) {
   const verdict = run?.judgement.verdicts[run.test];
@@ -227,7 +301,7 @@ function Status({ level, run, finished, won, onShowTest }: {
     <div className="border-t border-line bg-moss px-3 py-2 sm:px-4 sm:py-3 short:py-1">
       <div role="status" className="min-h-6 leading-snug">
         {won ? (
-          <Won level={level} run={run!} />
+          <Won level={level} run={run!} revise={revise} peeked={peeked} onLesson={onLesson} />
         ) : finished && verdict && !verdict.passed ? (
           <p><strong className="text-danger">{run!.test > 0 ? `${testName(run!.test)}: ` : "Oops! "}</strong>{run!.program.length ? verdict.message : "Your program is empty. Tap a block to add it."}</p>
         ) : finished && failure > 0 ? (
@@ -257,7 +331,8 @@ function Status({ level, run, finished, won, onShowTest }: {
   );
 }
 
-function Won({ level, run }: { level: Level; run: Run }) {
+function Won({ level, run, revise, peeked, onLesson }: { level: Level; run: Run; revise: boolean; peeked: boolean; onLesson: () => void }) {
+  const review = useSaved().reviews[level.slug];
   const { blocks, steps } = run.judgement;
   const earned = stars(run.judgement, level.stars);
   const goals = [
@@ -267,14 +342,16 @@ function Won({ level, run }: { level: Level; run: Run }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div className="mr-auto grid gap-1">
-        <p className="flex items-center gap-3 font-pixel text-xl text-mint">Level done! <Stars count={earned} className="size-5" /></p>
+        <p className="flex items-center gap-3 font-pixel text-xl text-mint">{revise ? (peeked ? "Solved again!" : "You remembered!") : "Level done!"} <Stars count={earned} className="size-5" /></p>
         <p className="text-sm text-muted">
-          {goals.map((g) => (g.ok ? g.text : `${g.text} (star at ${g.limit})`)).join(" · ")}
+          {run.gained > 0 && <strong className="text-amber">+{run.gained} points · </strong>}
+          {revise && review ? `Comes back on ${shortDate(review.due)}` : goals.map((g) => (g.ok ? g.text : `${g.text} (star at ${g.limit})`)).join(" · ")}
         </p>
       </div>
-      <Link href={level.next ? `/play/${level.next}` : "/#levels"} className="btn btn-main">
-        {level.next ? "Next level" : "All levels"} <PixelIcon name="play" />
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onLesson} className={`btn ${run.firstWin ? "ring-2 ring-amber" : ""}`}><PixelIcon name="bulb" className="size-4.5 text-amber" /> Remember this</button>
+        <NextLink level={level} revise={revise} />
+      </div>
     </div>
   );
 }
