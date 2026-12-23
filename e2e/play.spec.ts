@@ -90,8 +90,7 @@ test("an answer that fails a secret row can be watched", async ({ page }) => {
 test("an endless loop stops with an explanation", async ({ page }) => {
   await open(page, "lost-and-found", [{ do: "while", cond: { op: "==", a: 1, b: 1 }, body: [] }]);
   await run(page);
-  await skip(page);
-  await expect(page.getByText("This never finishes!")).toBeVisible();
+  await expect(page.getByText("This never finishes!")).toBeVisible({ timeout: 8000 });
 });
 
 test("work survives a reload, and damaged work doesn't break the level", async ({ page }) => {
@@ -104,6 +103,51 @@ test("work survives a reload, and damaged work doesn't break the level", async (
   await page.evaluate(() => localStorage.setItem("algoblocks:v1:work:trading-places", '{"blocks":{"blocks":[{"type":"nope"}]}}'));
   await page.reload();
   await expect(page.locator(".blocklyBlockCanvas").getByText("when I press Run").first()).toBeVisible();
+});
+
+const blockCount = (page: Page, type: string) =>
+  expect.poll(() => page.evaluate((t) => (localStorage.getItem("algoblocks:v1:work:trading-places") ?? "").split(t).length - 1, `"${type}"`));
+
+test("the trash button deletes the last block touched", async ({ page }) => {
+  await open(page, "trading-places");
+  await toolboxBlock(page, "swap").click();
+  await toolboxBlock(page, "swap").click();
+  await blockCount(page, "op_swap").toBe(2);
+  await page.getByRole("button", { name: "Delete the selected block" }).click();
+  await blockCount(page, "op_swap").toBe(1);
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("starting over can be undone", async ({ page }) => {
+  await open(page, "trading-places", [{ do: "call", call: "swap", args: [1, 2] }, { do: "call", call: "swap", args: [2, 1] }]);
+  await page.getByRole("button", { name: "Delete the selected block" }).click();
+  await page.getByRole("button", { name: "Start over", exact: true }).click();
+  await blockCount(page, "op_swap").toBe(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await blockCount(page, "op_swap").toBe(2);
+  await run(page);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("Run uses a number that is still being typed", async ({ page }) => {
+  await open(page, "trading-places", [{ do: "call", call: "swap", args: [1, 1] }]);
+  await page.locator(".blocklyBlockCanvas .blocklyEditableField").filter({ hasText: "1" }).last().click();
+  await page.locator(".blocklyHtmlInput").fill("2");
+  await run(page);
+  await expect(page.getByText("Level done!")).toBeVisible();
+});
+
+test("blocks survive turning the screen, even without storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new Error("full"); };
+  });
+  await open(page, "trading-places");
+  await toolboxBlock(page, "swap").click();
+  const size = page.viewportSize()!;
+  await page.setViewportSize(size.width >= 960 ? { width: 700, height: 900 } : { width: 1200, height: 800 });
+  await expect(page.locator(".blocklyFlyout").first()).toBeVisible();
+  await run(page);
+  await expect(page.getByText("Level done!")).toBeVisible();
 });
 
 test("nothing scrolls sideways, and the play screen fits the window", async ({ page }) => {

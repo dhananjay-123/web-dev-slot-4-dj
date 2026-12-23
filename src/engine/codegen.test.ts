@@ -53,6 +53,44 @@ describe("code export", () => {
     expect(line({ not: { op: "and", a: { op: "<", a: 1, b: 2 }, b: { op: ">", a: 1, b: 2 } } })).toBe("x = not (1 < 2 and 1 > 2)");
   });
 
+  it("matches the game for hundreds of random programs", () => {
+    let seed = 42;
+    const pick = (n: number) => (seed = (seed * 16807) % 2147483647) % n;
+    const name = () => ["i", "j"][pick(2)];
+    const value = (d = 0): Expr => {
+      const k = pick(d > 1 ? 3 : 6);
+      if (k < 1) return pick(5);
+      if (k < 3) return { var: name() };
+      if (k === 3) return { call: "students" };
+      if (k === 4) return { call: "number_at", args: [1 + pick(4)] };
+      return { op: (["+", "-", "*"] as const)[pick(3)], a: value(d + 1), b: value(d + 1) };
+    };
+    const block = (d: number): Program => Array.from({ length: 1 + pick(3) }, () => stmt(d));
+    const stmt = (d: number): Program[number] => {
+      const k = pick(d > 2 ? 3 : 7);
+      if (k === 0) return { do: "set", var: name(), value: value() };
+      if (k === 1) return { do: "change", var: name(), by: value() };
+      if (k === 2) return { do: "call", call: "swap", args: [1 + pick(4), 1 + pick(4)] };
+      if (k === 3) return { do: "repeat", times: value(), body: block(d + 1) };
+      if (k === 4) return { do: "if", cond: { op: "<", a: value(), b: value() }, then: block(d + 1), else: block(d + 1) };
+      return { do: "count", var: name(), from: value(), to: value(), body: block(d + 1) };
+    };
+    let compared = 0;
+    for (let n = 0; n < 1500; n++) {
+      const program: Program = [...block(0), { do: "set", var: "x", value: i }, { do: "set", var: "y", value: { var: "j" } }];
+      const game = run(program, row, { values: [3, 1, 4, 2] });
+      if (game.error) continue;
+      compared += 1;
+      const seats = [3, 1, 4, 2];
+      const swap = (a: number, b: number) => void ([seats[a - 1], seats[b - 1]] = [seats[b - 1], seats[a - 1]]);
+      const code = generate(program, "javascript");
+      const [x, y] = new Function("students", "number_at", "swap", `${code}\nreturn [x, y];`)(() => 4, (k: number) => seats[k - 1], swap);
+      const { vars, state } = game.frames.at(-1)!;
+      expect({ code, x: x + 0, y: y + 0, seats }).toEqual({ code, x: vars.x + 0, y: vars.y + 0, seats: state.seats.map((s) => s.value) });
+    }
+    expect(compared).toBeGreaterThan(500);
+  });
+
   it("handles every kind of block in both languages", () => {
     const program: Program = [
       { do: "set", var: "x", value: { op: "/", a: { op: "+", a: 1, b: 2 }, b: 2 } },

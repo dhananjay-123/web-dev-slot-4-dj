@@ -67,12 +67,23 @@ export function generate(program: Program, lang: Language): string {
     switch (s.do) {
       case "repeat": {
         const k = repeatDepth ? `_${repeatDepth}` : "_";
+        const head = staysSame(s.times, s.body)
+          ? `for (let ${k} = 0; ${k} < ${x(s.times, 5)}; ${k}++)`
+          : `for (let ${k} = ${x(s.times)}; ${k} > 0; ${k}--)`;
         repeatDepth += 1;
-        braces(js ? `for (let ${k} = 0; ${k} < ${x(s.times, 5)}; ${k}++)` : `for _ in range(${x(s.times)})`, s.body, depth);
+        braces(js ? head : `for _ in range(${x(s.times)})`, s.body, depth);
         repeatDepth -= 1;
         return;
       }
       case "count":
+        if (js && !(staysSame(s.to, s.body) && !assigned(s.body).has(s.var) && onlyInsideOwnLoop(program, s.var))) {
+          // A plain loop would act differently here, so count separately.
+          emit(depth, `for (let _${s.var} = ${x(s.from)}, _end = ${x(s.to)}; _${s.var} <= _end; _${s.var}++) {`);
+          emit(depth + 1, `${s.var} = _${s.var};`);
+          body(s.body, depth + 1);
+          emit(depth, "}");
+          return;
+        }
         braces(
           js
             ? `for (${s.var} = ${x(s.from)}; ${s.var} <= ${x(s.to, 5)}; ${s.var}++)`
@@ -141,6 +152,29 @@ function collectVars(stmts: Stmt[], into: Set<string>) {
       collectVars(s.else ?? [], into);
     }
   }
+}
+
+/** Variables that a piece of program changes. */
+function assigned(stmts: Stmt[], into = new Set<string>()): Set<string> {
+  for (const s of stmts) {
+    if (s.do === "count" || s.do === "set" || s.do === "change") into.add(s.var);
+    if ("body" in s) assigned(s.body, into);
+    if (s.do === "if") assigned([...s.then, ...(s.else ?? [])], into);
+  }
+  return into;
+}
+
+/**
+ * The game works out a loop's limit once, but JavaScript does it on every
+ * pass. That only looks the same if the loop can't change the limit.
+ */
+function staysSame(limit: Expr, body: Stmt[]): boolean {
+  if (typeof limit === "number" || "hole" in limit) return true;
+  if ("var" in limit) return !assigned(body).has(limit.var);
+  // Questions about a place can change. Ones without slots, like `students`, can't.
+  if ("call" in limit) return !limit.args?.length;
+  if ("not" in limit) return staysSame(limit.not, body);
+  return staysSame(limit.a, body) && staysSame(limit.b, body);
 }
 
 /** Python needs `x = 0` for variables that aren't clearly set first. */

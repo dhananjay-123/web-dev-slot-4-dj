@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { toProgram } from "@/blocks/convert";
 import type { Program } from "@/engine/ast";
 import { stars } from "@/engine/judge";
 import { judgeLevel, startState } from "@/levels/play";
@@ -28,6 +27,8 @@ const BlockEditor = dynamic(() => import("./BlockEditor"), { ssr: false, loading
 /** Below this width the blocks go under the scene, with their toolbox at the bottom. */
 const SPLIT = "(min-width: 60rem), (max-height: 31rem) and (orientation: landscape)";
 const SPEEDS = [1, 2, 4];
+/** Moments shown of a loop that never ends. */
+const ENDLESS_PREVIEW = 24;
 
 interface Run {
   program: Program;
@@ -50,10 +51,12 @@ export function Game({ level }: { level: Level }) {
   const best = useSyncExternalStore(subscribeStars, getStars, getServerStars)[level.slug] ?? 0;
 
   const verdict = run?.judgement.verdicts[run.test];
-  const player = useMemo(
-    () => (verdict ? new Player(verdict.run.start, verdict.run.frames) : new Player(startState(level), [])),
-    [verdict, level],
-  );
+  const player = useMemo(() => {
+    if (!verdict) return new Player(startState(level), []);
+    const { start, frames, error } = verdict.run;
+    // Nobody needs to watch an endless loop for ten minutes to get the point.
+    return new Player(start, error?.reason === "too-long" ? frames.slice(0, ENDLESS_PREVIEW) : frames);
+  }, [verdict, level]);
   const view = useSyncExternalStore(player.subscribe, player.getView, player.getView);
   const finished = run !== null && view.done;
   const won = finished && run.judgement.passed;
@@ -70,7 +73,7 @@ export function Game({ level }: { level: Level }) {
     if (run) player[startWith.current]();
   }, [run, player]);
 
-  const readProgram = () => toProgram(editor.current?.read() ?? {});
+  const readProgram = () => editor.current?.read() ?? [];
 
   function start(how: "play" | "step") {
     const program = readProgram();

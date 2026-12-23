@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": { "claude/*": false } },
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' ':(exclude)docs' ':(exclude).github' ':(exclude).claude' ':(exclude)e2e' ':(exclude)*.test.ts'"
+  "ignoreCommand": "sh scripts/vercel-ignore.sh"
 }

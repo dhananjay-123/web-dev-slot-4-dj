@@ -2,21 +2,22 @@
 
 import * as Blockly from "blockly/core";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
-import { START, toWorkspace, type WorkspaceJson } from "@/blocks/convert";
+import { START, toProgram, toWorkspace, type WorkspaceJson } from "@/blocks/convert";
 import { defineBlocks, setVariables } from "@/blocks/define";
 import { placeBlock } from "@/blocks/place";
 import { makeTheme, RENDERER } from "@/blocks/theme";
 import { toolboxBlocks } from "@/blocks/toolbox";
+import type { Program } from "@/engine/ast";
 import type { World } from "@/engine/world";
 import { worlds } from "@/engine/worlds";
 import type { Level } from "@/levels/types";
 import { loadWork, saveWork } from "@/lib/progress";
 
 export interface BlockEditorHandle {
-  read(): WorkspaceJson;
+  read(): Program;
   reset(): void;
   undo(): void;
-  /** Deletes the selected block. Returns false if nothing was selected. */
+  /** Deletes the last block touched. Returns false if there is none. */
   removeSelected(): boolean;
 }
 
@@ -65,6 +66,12 @@ function showAll(ws: Blockly.WorkspaceSvg) {
 export default function BlockEditor({ ref, level, compact, activeId, errorId, onEdit, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const workspace = useRef<Blockly.WorkspaceSvg>(null);
+  /** Last block touched. Buttons take the focus, which clears Blockly's own selection. */
+  const anchor = useRef<string | null>(null);
+  /** Work from before the layout changed, in case it couldn't be stored. */
+  const kept = useRef<WorkspaceJson | null>(null);
+  /** The program as last read, to tell real edits from moved blocks. */
+  const lastRead = useRef("");
   const notify = useRef({ onEdit, onReady });
   useEffect(() => {
     notify.current = { onEdit, onReady };
@@ -86,6 +93,8 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
       toolboxPosition: compact ? "end" : "start",
       media: "/blockly/",
       sounds: false,
+      // Edit numbers in place on phones too, not in a browser pop-up.
+      modalInputs: false,
       trashcan: false,
       move: { scrollbars: true, drag: true, wheel: true },
       zoom: { controls: false, wheel: false, pinch: true, startScale: compact ? 0.86 : 1, minScale: 0.5, maxScale: 1.6 },
@@ -97,14 +106,12 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
     toolbox.getFlyoutScale = () => (compact ? 0.72 : el.clientHeight < 420 ? 0.62 : 0.85);
     toolbox.reflow();
     ws.resize();
-    load(ws, level, loadWork(level.slug));
+    load(ws, level, kept.current ?? loadWork(level.slug));
     showAll(ws);
     ws.clearUndo();
-    // Touching the toolbox clears the selection, so remember the last block used.
-    let anchor: string | null = null;
     ws.addChangeListener((e) => {
-      if (e.type === Blockly.Events.SELECTED) anchor = (e as Blockly.Events.Selected).newElementId ?? anchor;
-      else if (e.type === Blockly.Events.CLICK && (e as Blockly.Events.Click).targetType === "workspace") anchor = null;
+      if (e.type === Blockly.Events.SELECTED) anchor.current = (e as Blockly.Events.Selected).newElementId ?? anchor.current;
+      else if (e.type === Blockly.Events.CLICK && (e as Blockly.Events.Click).targetType === "workspace") anchor.current = null;
     });
     toolbox.getWorkspace().addChangeListener((e) => {
       if (e.type !== Blockly.Events.CLICK) return;
@@ -112,7 +119,7 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
       const block = id && toolbox.getWorkspace().getBlockById(id);
       if (!block) return;
       const state = Blockly.serialization.blocks.save(block.getRootBlock(), { addCoordinates: false });
-      if (state) anchor = placeBlock(ws, withoutIds(state), anchor);
+      if (state) anchor.current = placeBlock(ws, withoutIds(state), anchor.current);
     });
 
     // Events arrive late: the ones from loading must not count as edits.
@@ -123,15 +130,23 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
         loaded = true;
       } else if (loaded && !e.isUiEvent) {
         saveWork(level.slug, save(ws));
-        notify.current.onEdit();
+        if (JSON.stringify(toProgram(save(ws))) !== lastRead.current) notify.current.onEdit();
       }
     });
+
+    // Every field that can be typed in is a number: ask for the number keyboard.
+    const numberKeyboard = (e: FocusEvent) => {
+      if (e.target instanceof HTMLInputElement && e.target.classList.contains("blocklyHtmlInput")) e.target.inputMode = "numeric";
+    };
+    document.addEventListener("focusin", numberKeyboard);
 
     const sizes = new ResizeObserver(() => Blockly.svgResize(ws));
     sizes.observe(el);
     return () => {
       sizes.disconnect();
+      document.removeEventListener("focusin", numberKeyboard);
       workspace.current = null;
+      kept.current = save(ws);
       ws.dispose();
     };
   }, [level, compact]);
@@ -150,18 +165,28 @@ export default function BlockEditor({ ref, level, compact, activeId, errorId, on
   }, [errorId]);
 
   useImperativeHandle(ref, () => ({
-    read: () => (workspace.current ? save(workspace.current) : {}),
+    read() {
+      if (!workspace.current) return [];
+      // Finish any number that is still being typed.
+      Blockly.hideChaff();
+      const program = toProgram(save(workspace.current));
+      lastRead.current = JSON.stringify(program);
+      return program;
+    },
     reset() {
       const ws = workspace.current;
       if (!ws) return;
       saveWork(level.slug, null);
-      Blockly.serialization.workspaces.load(toWorkspace(level.starter), ws);
+      anchor.current = null;
+      Blockly.serialization.workspaces.load(toWorkspace(level.starter), ws, { recordUndo: true });
       showAll(ws);
     },
     undo: () => workspace.current?.undo(false),
     removeSelected() {
-      const block = Blockly.getSelected();
-      if (!(block instanceof Blockly.BlockSvg) || !block.isDeletable() || block.isShadow()) return false;
+      const touched = anchor.current ? workspace.current?.getBlockById(anchor.current) : null;
+      const block = touched?.isShadow() ? touched.getParent() : touched;
+      if (!block?.isDeletable()) return false;
+      anchor.current = block.getParent()?.id ?? null;
       block.checkAndDelete();
       return true;
     },
