@@ -1,0 +1,12 @@
+name: Bug
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What did you do, what did you expect, and what happened instead?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Level, placeholder: "5, Seat sort" }
+  - type: input
+    attributes: { label: Device and browser, placeholder: "Pixel 7, Chrome" }
+    validations: { required: true }

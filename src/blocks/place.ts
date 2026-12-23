@@ -21,7 +21,7 @@ export function placeBlock(workspace: Blockly.WorkspaceSvg, state: Blockly.seria
       block.moveBy(view.left + view.width * 0.35 - at.x, view.top + view.height * 0.4 - at.y);
     }
     Blockly.common.setSelected(block);
-    workspace.centerOnBlock(block.id, true);
+    workspace.scrollBoundsIntoView(block.getBoundingRectangle(), 16);
     return block.id;
   } finally {
     Blockly.Events.setGroup(false);

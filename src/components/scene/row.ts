@@ -2,7 +2,7 @@ import type { RowState, Student } from "@/engine/worlds/row";
 import { box, label, MATERIALS, materialTile, mysteryTile, outdoors, PERSON, person, tower } from "./art";
 import type { Scene, SceneFrame } from "./types";
 
-const GROUND = 28;
+const GROUND = 34;
 /** Student, number tag and room to jump, above the tallest tower. */
 const HEADROOM = PERSON.height + 26;
 const CONFETTI = ["#ff9c7d", "#f6d17d", "#8be2ac", "#83dce7", "#c4a7ff", "#ffffff"];
@@ -17,11 +17,12 @@ function ranks(seats: readonly Student[]): Map<number, number> {
 }
 
 export const rowScene: Scene<RowState> = {
-  minSize: (state) => ({ width: state.seats.length * 24 + 12, height: 124 }),
+  minSize: (state) => ({ width: state.seats.length * 24 + 12, height: 130 }),
 
   describe(state) {
     const seats = state.seats.map((s, i) => `seat ${i + 1}: ${s.seen ? s.value : "covered"}${state.picked === i ? " (picked)" : ""}`);
-    return `A row of ${seats.length} students. ${seats.join(", ")}.`;
+    const wanted = state.target === null ? "" : ` The wanted number is ${state.target}.`;
+    return `A row of ${seats.length} students. ${seats.join(", ")}.${wanted}`;
   },
 
   draw(ctx, f: SceneFrame<RowState>) {
@@ -29,6 +30,8 @@ export const rowScene: Scene<RowState> = {
     const { before, after, frame, t } = moment;
     const ground = h - GROUND;
     outdoors(ctx, w, h, ground, time);
+
+    if (after.target !== null) wantedPoster(ctx, after.target, font);
 
     const n = after.seats.length;
     const cell = Math.min(38, Math.floor((w - 8) / n));
@@ -49,7 +52,7 @@ export const rowScene: Scene<RowState> = {
     for (let i = 0; i < n; i++) {
       label(ctx, String(i + 1), middle(i), ground + 12, { color: "#fff6dc", font });
       const names = signs.get(i);
-      if (names) label(ctx, names.join(" "), middle(i), ground + 21, { bg: "#c4a7ff", color: "#1d1633", font });
+      if (names) label(ctx, names.join(" "), middle(i), ground + 26, { bg: "#c4a7ff", color: "#1d1633", font });
     }
 
     const people = after.seats.map((s, to) => {
@@ -90,6 +93,14 @@ export const rowScene: Scene<RowState> = {
     if (mood === "win") confetti(ctx, w, h, moodTime);
   },
 };
+
+function wantedPoster(ctx: CanvasRenderingContext2D, target: number, font: string) {
+  box(ctx, 5, 5, 44, 28, "#1d2a2e");
+  box(ctx, 6, 6, 42, 26, "#e8c98f");
+  box(ctx, 6, 6, 42, 1, "#fff0cc");
+  label(ctx, "Wanted", 27, 13, { color: "#5a3414", font });
+  label(ctx, String(target), 27, 24, { bg: "#ffffff", color: "#1b2226", font });
+}
 
 function arrow(ctx: CanvasRenderingContext2D, x: number, y: number) {
   box(ctx, x - 3, y - 6, 6, 5, "#1d2a2e");

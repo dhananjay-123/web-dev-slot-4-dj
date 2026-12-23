@@ -226,7 +226,7 @@ function Status({ level, run, finished, won, onShowTest }: {
         {won ? (
           <Won level={level} run={run!} />
         ) : finished && verdict && !verdict.passed ? (
-          <p><strong className="text-danger">{run!.test > 0 ? `${testName(run!.test)}: ` : "Not yet. "}</strong>{run!.program.length ? verdict.message : "Your program is empty. Tap a block to add it."}</p>
+          <p><strong className="text-danger">{run!.test > 0 ? `${testName(run!.test)}: ` : "Oops! "}</strong>{run!.program.length ? verdict.message : "Your program is empty. Tap a block to add it."}</p>
         ) : finished && failure > 0 ? (
           <p><strong className="text-amber">This row works!</strong> But {testName(failure).toLowerCase()} doesn’t. Your blocks have to work for every row.</p>
         ) : (
@@ -258,7 +258,7 @@ function Won({ level, run }: { level: Level; run: Run }) {
   const { blocks, steps } = run.judgement;
   const earned = stars(run.judgement, level.stars);
   const goals = [
-    { text: `${blocks} blocks`, limit: level.stars.blocks, ok: blocks <= level.stars.blocks },
+    { text: `${blocks} ${blocks === 1 ? "block" : "blocks"}`, limit: level.stars.blocks, ok: blocks <= level.stars.blocks },
     { text: `${steps} steps`, limit: level.stars.steps, ok: steps <= level.stars.steps },
   ];
   return (

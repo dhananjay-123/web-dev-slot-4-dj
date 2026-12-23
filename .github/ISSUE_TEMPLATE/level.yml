@@ -1,0 +1,15 @@
+name: New level
+description: Suggest or claim a level
+labels: [level]
+body:
+  - type: input
+    attributes: { label: Idea it teaches, placeholder: "Insertion sort" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: The campus problem, description: "Who needs help, and what does solved look like?" }
+    validations: { required: true }
+  - type: checkboxes
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this level myself
