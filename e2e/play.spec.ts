@@ -152,6 +152,23 @@ test("blocks survive turning the screen, even without storage", async ({ page })
   await expect(page.getByText("Level done!")).toBeVisible();
 });
 
+test("a tap right before the screen turns still counts", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Blockly reports a tap one frame later. Make frames slow, so the screen turns before that.
+    const frame = window.requestAnimationFrame.bind(window);
+    let slow = false;
+    addEventListener("pointerdown", () => { slow = true; }, true);
+    window.requestAnimationFrame = (f) => (slow ? window.setTimeout(() => frame(f), 400) : frame(f));
+  });
+  await open(page, "trading-places");
+  await toolboxBlock(page, "swap").click();
+  const size = page.viewportSize()!;
+  await page.setViewportSize(size.width >= 960 ? { width: 700, height: 900 } : { width: 1200, height: 800 });
+  await blockCount(page, "op_swap").toBe(1);
+  await run(page);
+  await expect(page.getByText("Level done!")).toBeVisible();
+});
+
 test("nothing scrolls sideways, and the play screen fits the window", async ({ page }) => {
   const overflow = () => page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]);
   await page.goto("/");

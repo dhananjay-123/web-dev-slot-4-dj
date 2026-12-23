@@ -1,7 +1,7 @@
 "use client";
 
 import * as Blockly from "blockly/core";
-import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { START, toProgram, toWorkspace, type WorkspaceJson } from "@/blocks/convert";
 import { defineBlocks, setVariables } from "@/blocks/define";
 import { placeBlock } from "@/blocks/place";
@@ -65,8 +65,24 @@ function showAll(ws: Blockly.WorkspaceSvg) {
   ws.scroll(12 - left * ws.scale, 12 - top * ws.scale);
 }
 
-export default function BlockEditor({ ref, level, fromMemory, compact, activeId, errorId, onEdit, onReady }: Props) {
+export default function BlockEditor({ ref, level, fromMemory, compact: wanted, activeId, errorId, onEdit, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  /**
+   * The layout in use. A new layout means a new editor, and Blockly reports a
+   * tap one frame late. Waiting in the same queue lets that tap arrive first.
+   */
+  const [compact, setCompact] = useState(wanted);
+  useEffect(() => {
+    if (wanted === compact) return;
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setCompact(wanted));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [wanted, compact]);
   const workspace = useRef<Blockly.WorkspaceSvg>(null);
   /** Last block touched. Buttons take the focus, which clears Blockly's own selection. */
   const anchor = useRef<string | null>(null);
@@ -111,6 +127,15 @@ export default function BlockEditor({ ref, level, fromMemory, compact, activeId,
     load(ws, level, fromMemory ? [] : level.starter, kept.current ?? (fromMemory ? null : loadWork(level.slug)));
     showAll(ws);
     ws.clearUndo();
+    /** The work as last stored, to notice edits that weren't reported yet when the editor closes. */
+    let stored = JSON.stringify(save(ws));
+    const store = () => {
+      const work = save(ws);
+      const text = JSON.stringify(work);
+      if (!fromMemory && text !== stored) saveWork(level.slug, work);
+      stored = text;
+      return work;
+    };
     ws.addChangeListener((e) => {
       if (e.type === Blockly.Events.SELECTED) anchor.current = (e as Blockly.Events.Selected).newElementId ?? anchor.current;
       else if (e.type === Blockly.Events.CLICK && (e as Blockly.Events.Click).targetType === "workspace") anchor.current = null;
@@ -131,8 +156,7 @@ export default function BlockEditor({ ref, level, fromMemory, compact, activeId,
         if (!loaded) notify.current.onReady();
         loaded = true;
       } else if (loaded && !e.isUiEvent) {
-        if (!fromMemory) saveWork(level.slug, save(ws));
-        if (JSON.stringify(toProgram(save(ws))) !== lastRead.current) notify.current.onEdit();
+        if (JSON.stringify(toProgram(store())) !== lastRead.current) notify.current.onEdit();
       }
     });
 
@@ -148,7 +172,7 @@ export default function BlockEditor({ ref, level, fromMemory, compact, activeId,
       sizes.disconnect();
       document.removeEventListener("focusin", numberKeyboard);
       workspace.current = null;
-      kept.current = save(ws);
+      kept.current = store();
       ws.dispose();
     };
   }, [level, fromMemory, compact]);
