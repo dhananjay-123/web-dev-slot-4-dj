@@ -1,5 +1,8 @@
 import type { WorldId } from "@/engine/worlds";
+import { campusScene } from "./campus";
+import { canteenScene } from "./canteen";
 import { rowScene } from "./row";
+import type { Scene } from "./types";
 
-/** One scene for each world. TypeScript complains here if one is missing. */
-export const scenes = { row: rowScene } satisfies Record<WorldId, unknown>;
+/** One scene for each world. TypeScript complains here if one is missing. A world's states only ever reach its own scene. */
+export const scenes: Record<WorldId, Scene<unknown>> = { row: rowScene, canteen: canteenScene, campus: campusScene };

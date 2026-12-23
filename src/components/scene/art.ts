@@ -74,7 +74,7 @@ export const mysteryTile = () =>
 
 const dirtTile = () => tile("dirt", (ctx, rnd) => speckle(ctx, rnd, MATERIALS[0].base), 7);
 
-const grassTile = () =>
+export const grassTile = () =>
   tile("grass", (ctx, rnd) => {
     speckle(ctx, rnd, MATERIALS[0].base);
     for (let x = 0; x < TILE; x += 2) {
@@ -84,9 +84,9 @@ const grassTile = () =>
     box(ctx, 0, 0, TILE, 1, "#97ee6b");
   }, 12);
 
-const leafTile = () => tile("leaf", (ctx, rnd) => speckle(ctx, rnd, ["#3fa535", "#368f2e", "#4db941", "#2c7c27"]), 9);
+export const leafTile = () => tile("leaf", (ctx, rnd) => speckle(ctx, rnd, ["#3fa535", "#368f2e", "#4db941", "#2c7c27"]), 9);
 
-function fill(ctx: Ctx, img: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
+export function fill(ctx: Ctx, img: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
   for (let dy = 0; dy < h; dy += TILE) {
     for (let dx = 0; dx < w; dx += TILE) {
       const tw = Math.min(TILE, w - dx);
@@ -95,6 +95,15 @@ function fill(ctx: Ctx, img: HTMLCanvasElement, x: number, y: number, w: number,
     }
   }
 }
+
+/** Wooden boards, for counters and floors. */
+export const plankTile = () =>
+  tile("plank", (ctx, rnd) => {
+    speckle(ctx, rnd, ["#b98a52", "#c2935a", "#b08049", "#bb8d55"]);
+    for (const y of [0, 8]) box(ctx, 0, y, TILE, 1, "#8f6334");
+    box(ctx, 5, 1, 1, 7, "#8f6334");
+    box(ctx, 12, 9, 1, 7, "#8f6334");
+  }, 21);
 
 // ---------- Scenery ----------
 
@@ -242,4 +251,56 @@ export function label(ctx: Ctx, text: string, x: number, y: number, { bg, color,
   ctx.textBaseline = "middle";
   ctx.fillStyle = color;
   ctx.fillText(text, Math.round(x), y + 0.5);
+}
+
+// ---------- Shared by all scenes ----------
+
+const CONFETTI = ["#ff9c7d", "#f6d17d", "#8be2ac", "#83dce7", "#c4a7ff", "#ffffff"];
+
+export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Values of variables, centered at `x`. */
+export function totalsBar(ctx: Ctx, x: number, y: number, totals: [string, number][], font: string) {
+  totals.forEach(([name, value], k) => {
+    const at = x + (k - (totals.length - 1) / 2) * 56;
+    label(ctx, name, at - 11, y, { bg: "#c4a7ff", color: "#1d1633", font });
+    label(ctx, String(value), at + 15, y, { bg: "#ffffff", color: "#1b2226", font });
+  });
+}
+
+export function poster(ctx: Ctx, x: number, title: string, target: number, font: string) {
+  box(ctx, x, 5, 44, 28, "#1d2a2e");
+  box(ctx, x + 1, 6, 42, 26, "#e8c98f");
+  box(ctx, x + 1, 6, 42, 1, "#fff0cc");
+  label(ctx, title, x + 22, 13, { color: "#5a3414", font });
+  label(ctx, String(target), x + 22, 24, { bg: "#ffffff", color: "#1b2226", font });
+}
+
+export function arrow(ctx: Ctx, x: number, y: number) {
+  box(ctx, x - 3, y - 6, 6, 5, "#1d2a2e");
+  box(ctx, x - 5, y - 2, 10, 3, "#1d2a2e");
+  box(ctx, x - 3, y, 6, 3, "#1d2a2e");
+  box(ctx, x - 2, y - 5, 4, 5, "#f6d17d");
+  box(ctx, x - 4, y - 1, 8, 1, "#f6d17d");
+  box(ctx, x - 2, y, 4, 2, "#f6d17d");
+}
+
+export function dust(ctx: Ctx, x: number, y: number, time: number) {
+  if (time > 0.8) return;
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI;
+    const d = 6 + time * 26;
+    const size = Math.max(1, Math.round(4 - time * 4));
+    box(ctx, x + Math.cos(a) * d, y - Math.sin(a) * d * 0.7, size, size, i % 2 ? "#d9cdb8" : "#a08c74");
+  }
+}
+
+export function confetti(ctx: Ctx, w: number, h: number, time: number) {
+  if (time > 4) return;
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 53.7) % w;
+    const y = -10 - ((i * 29) % 60) + time * (42 + (i % 5) * 9);
+    if (y < h) box(ctx, x + Math.sin(time * 3 + i) * 4, y, 3, 3, CONFETTI[i % CONFETTI.length]);
+  }
 }

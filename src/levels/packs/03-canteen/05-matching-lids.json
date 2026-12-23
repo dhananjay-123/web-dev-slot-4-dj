@@ -1,0 +1,89 @@
+{
+  "title": "Matching lids",
+  "concept": "Matching brackets",
+  "difficulty": "hard",
+  "story": "Lunch boxes and lids come down the line. A lid closes the latest open box, and only if the shape fits.",
+  "task": "Answer 1 if every box gets its lid and no lid is left over. Answer 0 if not.",
+  "hints": [
+    "A box goes on the pile. A lid has to fit the box on top.",
+    "Keep a variable good = 1. Set it to 0 when a lid comes and the pile is empty, or it doesn’t fit.",
+    "Loop while the line is not empty and good = 1.",
+    "At the end the answer is 1 only if good = 1 and the pile is empty."
+  ],
+  "lesson": {
+    "idea": "Push every opening bracket. Each closing one must match the top, and at the end nothing may be left.",
+    "time": "O(n)",
+    "spot": "Anything nested: brackets, HTML tags, or finding which start belongs to which end.",
+    "trap": "Only counting. “([)]” has as many opening as closing brackets, but it isn’t valid. Also check that the stack is empty at the end.",
+    "quiz": [
+      {
+        "q": "Which one is valid?",
+        "options": ["([)]", "{[]}()", "(()"],
+        "answer": 1,
+        "why": "Every bracket closes the latest open one, and nothing is left."
+      },
+      {
+        "q": "The string is “((”. What tells you it is invalid?",
+        "options": ["A lid that doesn’t fit", "The stack isn’t empty at the end"],
+        "answer": 1,
+        "why": "No closing bracket ever comes, so only the last check finds it."
+      },
+      {
+        "q": "The string is “)”. What goes wrong without a check?",
+        "options": ["You look at the top of an empty stack", "Nothing"],
+        "answer": 0,
+        "why": "Ask whether the stack is empty before looking at its top."
+      }
+    ]
+  },
+  "world": "canteen",
+  "blocks": ["while", "if_else", "set", "var", "compare", "logic", "not"],
+  "ops": ["push", "throw_pair", "answer", "line_empty", "pile_empty", "is_box", "fits"],
+  "vars": ["good"],
+  "goal": { "type": "balanced" },
+  "tests": [
+    { "input": { "show": "lids", "values": "([]{})" } },
+    { "input": { "show": "lids", "values": "([)]" } },
+    { "input": { "show": "lids", "values": "((" } },
+    { "input": { "show": "lids", "values": ")(" } },
+    { "input": { "show": "lids", "values": "{[()]}[]" } }
+  ],
+  "solution": [
+    { "do": "set", "var": "good", "value": 1 },
+    {
+      "do": "while",
+      "cond": {
+        "op": "and",
+        "a": { "not": { "call": "line_empty" } },
+        "b": { "op": "==", "a": { "var": "good" }, "b": 1 }
+      },
+      "body": [
+        {
+          "do": "if",
+          "cond": { "call": "is_box" },
+          "then": [{ "do": "call", "call": "push" }],
+          "else": [
+            {
+              "do": "if",
+              "cond": { "op": "and", "a": { "not": { "call": "pile_empty" } }, "b": { "call": "fits" } },
+              "then": [{ "do": "call", "call": "throw_pair" }],
+              "else": [{ "do": "set", "var": "good", "value": 0 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "if",
+      "cond": {
+        "op": "and",
+        "a": { "op": "==", "a": { "var": "good" }, "b": 1 },
+        "b": { "call": "pile_empty" }
+      },
+      "then": [{ "do": "call", "call": "answer", "args": [1] }],
+      "else": [{ "do": "call", "call": "answer", "args": [0] }]
+    }
+  ],
+  "stars": { "blocks": 10, "steps": 54 },
+  "starter": []
+}

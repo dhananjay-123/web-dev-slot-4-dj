@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { toProgram, toWorkspace } from "@/blocks/convert";
 import type { Expr, Program } from "@/engine/ast";
-import { judge, stars } from "@/engine/judge";
+import { stars } from "@/engine/judge";
 import { worlds } from "@/engine/worlds";
 import { getLevel, getPacks, loadPacks } from "./load";
+import { judgeLevel } from "./play";
 import { needs } from "./needs";
 
 /**
@@ -17,7 +18,7 @@ const plain = (p: Program | Expr) => JSON.parse(JSON.stringify(p, (k, v) => (k =
 
 describe.each(levels.map((l) => [l.slug, l.file] as const))("level %s", (_, level) => {
   const world = worlds[level.world];
-  const play = (program: Program) => judge(program, world, level.goal, level.tests);
+  const play = (program: Program) => judgeLevel(level, program);
 
   it("is solved by its solution, with three stars", () => {
     const result = play(level.solution);

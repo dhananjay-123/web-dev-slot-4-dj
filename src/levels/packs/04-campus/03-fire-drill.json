@@ -1,0 +1,98 @@
+{
+  "title": "Fire drill",
+  "concept": "Many starts",
+  "difficulty": "hard",
+  "story": "In a fire drill, everyone walks to the nearest door. This building has more than one.",
+  "task": "Write in each room its number of steps to the nearest door.",
+  "hints": [
+    "Don’t run one search per door. One search can start at all doors at once.",
+    "Count i from 1 to doors: write 0 in the room of door i, and add it to the queue.",
+    "After that it is the same search as in “How far?”."
+  ],
+  "lesson": {
+    "idea": "Multi-source BFS: put all starts in the queue at distance 0. The rings grow together and meet in the middle.",
+    "time": "O(V + E)",
+    "spot": "The distance to the nearest of many things: exits, shops, or how long until rot, fire or water has spread everywhere.",
+    "trap": "Running one BFS for each start and taking the smallest. With many starts that is far too slow.",
+    "quiz": [
+      {
+        "q": "There are k doors. How many searches do you need?",
+        "options": ["1", "k", "One per room"],
+        "answer": 0,
+        "why": "All doors start in the queue together."
+      },
+      {
+        "q": "Oranges rot their neighbours every minute. How do you find the last minute?",
+        "options": ["Multi-source BFS from all rotten ones", "Sort the oranges"],
+        "answer": 0,
+        "why": "The biggest distance is the answer. A well-known interview question."
+      },
+      {
+        "q": "A room is equally far from two doors. Is that a problem?",
+        "options": ["Yes, it gets two numbers", "No, the first visit already gives the right number"],
+        "answer": 1,
+        "why": "Both would write the same distance."
+      }
+    ]
+  },
+  "world": "campus",
+  "blocks": ["count", "while", "if", "set", "var", "math", "not"],
+  "ops": ["write", "join", "take", "beside", "is_new", "number_in", "door", "doors", "queue_empty"],
+  "vars": ["i", "here", "side", "next"],
+  "goal": { "type": "distances" },
+  "tests": [
+    { "input": { "map": ["D..#", ".#..", "...D"] } },
+    { "input": { "map": ["D....D", "......"] } },
+    { "input": { "map": ["D...#", "##...", "D.#.D", "....#"] } },
+    { "input": { "map": ["...", ".D.", "..."] } }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "i",
+      "from": 1,
+      "to": { "call": "doors" },
+      "body": [
+        { "do": "call", "call": "write", "args": [{ "call": "door", "args": [{ "var": "i" }] }, 0] },
+        { "do": "call", "call": "join", "args": [{ "call": "door", "args": [{ "var": "i" }] }] }
+      ]
+    },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "queue_empty" } },
+      "body": [
+        { "do": "set", "var": "here", "value": { "call": "take" } },
+        {
+          "do": "count",
+          "var": "side",
+          "from": 1,
+          "to": 4,
+          "body": [
+            {
+              "do": "set",
+              "var": "next",
+              "value": { "call": "beside", "args": [{ "var": "side" }, { "var": "here" }] }
+            },
+            {
+              "do": "if",
+              "cond": { "call": "is_new", "args": [{ "var": "next" }] },
+              "then": [
+                {
+                  "do": "call",
+                  "call": "write",
+                  "args": [
+                    { "var": "next" },
+                    { "op": "+", "a": { "call": "number_in", "args": [{ "var": "here" }] }, "b": 1 }
+                  ]
+                },
+                { "do": "call", "call": "join", "args": [{ "var": "next" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 10, "steps": 390 },
+  "starter": []
+}

@@ -1,15 +1,28 @@
-import Link from "next/link";
-import type { LevelSummary } from "@/levels/types";
+"use client";
 
-export function RankingTabs({ levels, current }: { levels: LevelSummary[]; current?: string }) {
-  const tabs = [{ href: "/leaderboard", name: "Overall", here: !current }, ...levels.map((l) => ({ href: `/leaderboard/${l.slug}`, name: `${l.number}. ${l.title}`, here: current === l.slug }))];
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { Pack } from "@/levels/types";
+
+/** Switches between the overall ranking and one level. */
+export function RankingTabs({ packs, current }: { packs: Pack[]; current?: string }) {
+  const router = useRouter();
   return (
-    <nav aria-label="Rankings" className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-        {tabs.map((t) => (
-          <li key={t.href}><Link href={t.href} aria-current={t.here ? "page" : undefined} className={`slot flex min-h-11 items-center px-3 font-semibold whitespace-nowrap ${t.here ? "slot-active" : "text-muted hover:text-text"}`}>{t.name}</Link></li>
+    <nav aria-label="Rankings" className="mb-5 flex flex-wrap items-center gap-2">
+      <Link href="/leaderboard" aria-current={current ? undefined : "page"} className={`slot flex min-h-11 items-center px-4 font-semibold ${current ? "text-muted hover:text-text" : "slot-active"}`}>Overall</Link>
+      <select
+        aria-label="Ranking of one level"
+        value={current ?? ""}
+        onChange={(e) => router.push(e.target.value ? `/leaderboard/${e.target.value}` : "/leaderboard")}
+        className={`slot min-h-11 min-w-0 flex-1 px-3 font-semibold sm:max-w-xs ${current ? "slot-active" : ""}`}
+      >
+        <option value="" className="bg-bg-deep">Choose a level</option>
+        {packs.map((p) => (
+          <optgroup key={p.id} label={p.title} className="bg-bg-deep">
+            {p.levels.map((l) => <option key={l.slug} value={l.slug}>{l.number}. {l.title}</option>)}
+          </optgroup>
         ))}
-      </ul>
+      </select>
     </nav>
   );
 }

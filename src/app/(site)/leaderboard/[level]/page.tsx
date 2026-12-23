@@ -25,7 +25,7 @@ export default async function LevelRankingPage({ params }: PageProps<"/leaderboa
     <>
       <h1 className="font-pixel text-4xl sm:text-5xl">{level.title}</h1>
       <p className="mt-2 mb-6 max-w-[60ch] text-muted">The most stars first, then the fewest steps, then the fewest blocks. <Link href={`/play/${slug}`} className="text-mint underline underline-offset-4">Play this level</Link></p>
-      <RankingTabs levels={levels()} current={slug} />
+      <RankingTabs packs={getPacks()} current={slug} />
       <Ranking
         caption={`Best results on ${level.title}`}
         columns={["Stars", "Blocks", "Steps"]}

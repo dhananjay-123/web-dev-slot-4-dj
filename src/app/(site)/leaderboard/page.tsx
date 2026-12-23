@@ -13,7 +13,7 @@ export default async function LeaderboardPage() {
     <>
       <h1 className="font-pixel text-4xl sm:text-5xl">Ranking</h1>
       <p className="mt-2 mb-6 max-w-[60ch] text-muted">Each star gives 10, 20 or 30 points, depending on the difficulty. Every winning program is run again on our server before it counts.</p>
-      <RankingTabs levels={getPacks().flatMap((p) => p.levels)} />
+      <RankingTabs packs={getPacks()} />
       <Ranking
         caption="Players by points"
         columns={["Solved", "Stars", "Points"]}

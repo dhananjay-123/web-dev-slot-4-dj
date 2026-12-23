@@ -1,0 +1,100 @@
+{
+  "title": "Count the islands",
+  "concept": "Connected parts",
+  "difficulty": "hard",
+  "story": "The hedges split the campus into separate gardens. The gardener needs to know how many there are.",
+  "task": "Answer with the number of separate gardens. Corners don’t connect.",
+  "hints": [
+    "Go through all places with a “count” loop: room from 1 to places on the map.",
+    "If room is new, you found another garden: add 1 to total.",
+    "Then search from there and write 1 everywhere, so that you don’t count this garden again."
+  ],
+  "lesson": {
+    "idea": "Go through all cells. Each unvisited one starts a new group, and a search from there marks the whole group.",
+    "time": "O(V + E)",
+    "spot": "How many groups, islands or networks are there? The same idea works on friends, cities and pixels.",
+    "trap": "Thinking a search inside a loop is O(n²). Every cell is visited once in total, over all searches.",
+    "quiz": [
+      {
+        "q": "What do you count?",
+        "options": ["All land cells", "How often you have to start a new search"],
+        "answer": 1,
+        "why": "One search covers one whole island."
+      },
+      {
+        "q": "Two cells touch only at a corner. With 4 sides, are they one island?",
+        "options": ["Yes", "No"],
+        "answer": 1,
+        "why": "Only up, right, down and left connect."
+      },
+      {
+        "q": "Which other tool can count connected groups?",
+        "options": ["Union-find", "Binary search", "A sliding window"],
+        "answer": 0,
+        "why": "Union-find joins groups, and is great when connections arrive over time."
+      }
+    ]
+  },
+  "world": "campus",
+  "blocks": ["count", "while", "if", "set", "change", "var", "math", "not"],
+  "ops": ["write", "join", "answer", "take", "beside", "is_new", "places", "queue_empty"],
+  "vars": ["room", "total", "here", "side", "next"],
+  "goal": { "type": "islands" },
+  "tests": [
+    { "input": { "map": [".#..", "##..", "..#."] } },
+    { "input": { "map": ["##", "##"] } },
+    { "input": { "map": [".....", "....."] } },
+    { "input": { "map": [".#.#.", "#.#.#", ".#.#."] } },
+    { "input": { "map": ["..#..", ".##.#", "#...#", "..##."] } }
+  ],
+  "solution": [
+    {
+      "do": "count",
+      "var": "room",
+      "from": 1,
+      "to": { "call": "places" },
+      "body": [
+        {
+          "do": "if",
+          "cond": { "call": "is_new", "args": [{ "var": "room" }] },
+          "then": [
+            { "do": "change", "var": "total", "by": 1 },
+            { "do": "call", "call": "write", "args": [{ "var": "room" }, 1] },
+            { "do": "call", "call": "join", "args": [{ "var": "room" }] },
+            {
+              "do": "while",
+              "cond": { "not": { "call": "queue_empty" } },
+              "body": [
+                { "do": "set", "var": "here", "value": { "call": "take" } },
+                {
+                  "do": "count",
+                  "var": "side",
+                  "from": 1,
+                  "to": 4,
+                  "body": [
+                    {
+                      "do": "set",
+                      "var": "next",
+                      "value": { "call": "beside", "args": [{ "var": "side" }, { "var": "here" }] }
+                    },
+                    {
+                      "do": "if",
+                      "cond": { "call": "is_new", "args": [{ "var": "next" }] },
+                      "then": [
+                        { "do": "call", "call": "write", "args": [{ "var": "next" }, 1] },
+                        { "do": "call", "call": "join", "args": [{ "var": "next" }] }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "do": "call", "call": "answer", "args": [{ "var": "total" }] }
+  ],
+  "stars": { "blocks": 13, "steps": 360 },
+  "starter": []
+}

@@ -72,6 +72,7 @@ export function defineBlocks(allWorlds: readonly World<never, never, never>[]) {
     input.removeField("VAR");
     input.insertFieldAt(at, new Blockly.FieldDropdown(() => variables.map((v) => [v, v])), "VAR");
   });
-  const json = [...LOGIC.map(withVariables), ...allWorlds.flatMap((w) => w.ops.map(opBlock))];
-  Blockly.defineBlocksWithJsonArray(json);
+  // Worlds may share a block, such as `answer`. A test checks that it is the same everywhere.
+  const ops = new Map(allWorlds.flatMap((w) => w.ops.map((op) => [op.name, op])));
+  Blockly.defineBlocksWithJsonArray([...LOGIC.map(withVariables), ...[...ops.values()].map(opBlock)]);
 }

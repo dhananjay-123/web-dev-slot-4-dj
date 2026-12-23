@@ -20,8 +20,9 @@
 
 ## Phase 3: growth
 
-- [ ] Queue world and level pack 3: stacks, queues and BFS
-- [ ] Map world and level pack 4: shortest paths
+- [x] Canteen world and level pack 3: stack, queue, round robin, matching brackets
+- [x] Campus world and level pack 4: flood fill, BFS, many starts, counting islands
+- [ ] Roads with different lengths and level pack 5: Dijkstra
 - [x] Profiles with activity, streaks, titles and badges
 - [x] Sign-in, leaderboards, events, news, push and an admin page (needs the keys from [SETUP](SETUP.md) to go live)
 - [ ] Sync revision dates and activity between devices

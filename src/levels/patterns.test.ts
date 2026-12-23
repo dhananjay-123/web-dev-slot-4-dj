@@ -1,8 +1,7 @@
 import { expect, it } from "vitest";
 import type { Expr, Program } from "@/engine/ast";
-import { judge } from "@/engine/judge";
-import { worlds } from "@/engine/worlds";
 import { loadPacks } from "./load";
+import { judgeLevel } from "./play";
 
 /** The contest pack is about speed: a slow program with the right answer must fail for being slow. */
 const v = (name: string): Expr => ({ var: name });
@@ -34,8 +33,8 @@ const slow: [string, string, Program][] = [
 
 it.each(slow)("%s: %s is right but too slow", (slug, _, program) => {
   const level = loadPacks().flatMap((p) => p.levels).find((l) => l.slug === slug)!.file;
-  const result = judge(program, worlds[level.world], level.goal, level.tests);
+  const result = judgeLevel(level, program);
   expect(result.verdicts[result.firstFailure]).toMatchObject({ passed: false, reason: "looks" });
   // Nothing but speed is wrong with it.
-  expect(judge(program, worlds[level.world], level.goal, level.tests.map(({ input }) => ({ input }))).passed).toBe(true);
+  expect(judgeLevel({ ...level, tests: level.tests.map(({ input }) => ({ input })) } as typeof level, program).passed).toBe(true);
 });

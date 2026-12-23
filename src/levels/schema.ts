@@ -80,13 +80,17 @@ const common = {
   blocks: z.array(z.enum(LOGIC_BLOCKS)),
   /** World blocks in the toolbox. */
   ops: z.array(z.string()).min(1),
-  vars: z.array(name).max(4).default([]),
+  vars: z.array(name).max(6).default([]),
   /** What the player starts with. */
   starter: z.array(stmt).default([]),
   /** A correct answer. Tests run it; it is never sent to players. */
   solution: z.array(stmt).min(1),
   stars: z.strictObject({ blocks: z.number().int().positive(), steps: z.number().int().positive() }),
 };
+
+/** The first test is the one on screen. The rest are the secret ones. */
+const testsOf = <T extends z.ZodType>(input: T) =>
+  z.array(z.strictObject({ input, maxActions: z.number().int().positive().optional(), maxLooks: z.number().int().positive().optional() })).min(2).max(6);
 
 const rowLevel = z.strictObject({
   ...common,
@@ -99,25 +103,47 @@ const rowLevel = z.strictObject({
     z.strictObject({ type: z.literal("pair") }),
     z.strictObject({ type: z.literal("answer"), what: z.enum(["sum", "best-three"]) }),
   ]),
-  /** The first test is the row on screen. The rest are the secret ones. */
-  tests: z
-    .array(
-      z.strictObject({
-        input: z.strictObject({
-          values: z.array(z.number().int().min(1).max(99)).min(2).max(9),
-          hidden: z.boolean().optional(),
-          target: z.number().int().optional(),
-        }),
-        maxActions: z.number().int().positive().optional(),
-        maxLooks: z.number().int().positive().optional(),
-      }),
-    )
-    .min(2)
-    .max(6),
+  tests: testsOf(
+    z.strictObject({
+      values: z.array(z.number().int().min(1).max(99)).min(2).max(9),
+      hidden: z.boolean().optional(),
+      target: z.number().int().optional(),
+    }),
+  ),
+});
+
+const canteenLevel = z.strictObject({
+  ...common,
+  world: z.literal("canteen"),
+  goal: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("order"), rule: z.enum(["reversed", "sorted", "every-third", "take-turns"]) }),
+    z.strictObject({ type: z.literal("balanced") }),
+  ]),
+  tests: testsOf(
+    z.discriminatedUnion("show", [
+      z.strictObject({ show: z.enum(["trays", "people"]), values: z.array(z.number().int().min(1).max(99)).min(1).max(8) }),
+      z.strictObject({ show: z.literal("lids"), values: z.string().regex(/^[()[\]{}]{1,8}$/) }),
+    ]),
+  ),
+});
+
+const campusLevel = z.strictObject({
+  ...common,
+  world: z.literal("campus"),
+  goal: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("reached") }),
+    z.strictObject({ type: z.literal("distances") }),
+    z.strictObject({ type: z.literal("islands") }),
+  ]),
+  tests: testsOf(
+    z.strictObject({
+      map: z.array(z.string().regex(/^[.#D]{2,8}$/)).min(2).max(5).refine((rows) => rows.every((r) => r.length === rows[0].length), "rows must have the same length"),
+    }),
+  ),
 });
 
 /** Add a line here for each new world. */
-export const levelSchema = z.discriminatedUnion("world", [rowLevel]);
+export const levelSchema = z.discriminatedUnion("world", [rowLevel, canteenLevel, campusLevel]);
 
 export const packSchema = z.strictObject({
   title: z.string().min(3).max(32),

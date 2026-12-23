@@ -113,10 +113,12 @@ export function badges(s: Summary, best: number, levels: readonly LevelSummary[]
     { name: "First block", how: "Solve a level", earned: s.solved > 0 },
     { name: "Three stars", how: "Get all stars on a level", earned: solves.some((x) => x.stars === 3) },
     { name: "Bubble trouble", how: "Solve Seat sort", earned: has("seat-sort") },
+    { name: "Tray tower", how: "Solve Matching lids", earned: has("matching-lids") },
+    { name: "Explorer", how: "Solve How far?", earned: has("how-far") },
     { name: "Hard hat", how: "Solve a hard level", earned: s.byDifficulty.hard.solved > 0 },
     { name: "Three in a row", how: "Play 3 days in a row", earned: best >= 3 },
     { name: "Week streak", how: "Play 7 days in a row", earned: best >= 7 },
-    { name: "Row master", how: "Solve every level", earned: levels.length > 0 && s.solved === levels.length },
+    { name: "Campus hero", how: "Solve every level", earned: levels.length > 0 && s.solved === levels.length },
     { name: "Perfect class", how: "Get every star", earned: levels.length > 0 && s.stars === levels.length * 3 },
   ];
 }

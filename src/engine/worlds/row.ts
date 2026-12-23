@@ -1,4 +1,5 @@
 import { type OpResult, type World, type WorldOp, WorldError } from "../world";
+import { answerOp } from "./answer";
 
 /** Students standing in a row of seats, each with a number. Seats start at 1. */
 export interface RowInput {
@@ -86,14 +87,7 @@ const ops: WorldOp<RowState>[] = [
       return { state: { ...look(state, [i, j]), picked: i, partner: j }, focus: [i, j] };
     },
   },
-  {
-    name: "answer",
-    label: "answer %1",
-    tooltip: "Give this number as your answer.",
-    kind: "action",
-    args: [{ name: "number", default: 0 }],
-    run: (state, [n]) => ({ state: { ...state, answer: n } }),
-  },
+  answerOp(),
   {
     name: "bigger",
     label: "seat %1 > seat %2",

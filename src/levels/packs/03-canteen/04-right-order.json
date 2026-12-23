@@ -1,0 +1,70 @@
+{
+  "title": "Right order",
+  "concept": "Using a stack",
+  "difficulty": "medium",
+  "story": "Trays 1, 2, 3 and so on arrive mixed up. With the pile as a parking spot, they can still reach the table in order.",
+  "task": "Bring the trays to the table in the order 1, 2, 3…",
+  "hints": [
+    "Remember which tray the table needs next: want = 1.",
+    "Put the front on the pile. Then, while the top is the one you want, bring it to the table and add 1 to want.",
+    "Check that the pile is not empty before you look at its top. Use “and”."
+  ],
+  "lesson": {
+    "idea": "Push each item, then pop for as long as the top is what you need next.",
+    "time": "O(n)",
+    "spot": "Items come in one order and must leave in another, or you are asked whether a push and pop order is possible.",
+    "trap": "Thinking the loop inside the loop makes it O(n²). Every item is pushed once and popped once, so it is O(n).",
+    "quiz": [
+      {
+        "q": "Trays arrive as 2, 3, 1. Can one pile sort them?",
+        "options": ["Yes", "No, 3 lies on top of 2"],
+        "answer": 1,
+        "why": "When 1 arrives, the pile is 2, 3 with 3 on top, but 2 is needed next."
+      },
+      {
+        "q": "Each of n items is pushed once and popped once. How many moves at most?",
+        "options": ["n", "2n", "n²"],
+        "answer": 1,
+        "why": "Count the moves of each item, not the loops."
+      },
+      {
+        "q": "Why check “not empty” before looking at the top?",
+        "options": ["It is faster", "Looking at an empty stack is an error"],
+        "answer": 1,
+        "why": "“and” skips the second question when the first says no."
+      }
+    ]
+  },
+  "world": "canteen",
+  "blocks": ["while", "set", "change", "var", "compare", "logic", "not"],
+  "ops": ["push", "pop", "top", "line_empty", "pile_empty"],
+  "vars": ["want"],
+  "goal": { "type": "order", "rule": "sorted" },
+  "tests": [
+    { "input": { "show": "trays", "values": [3, 2, 1, 4] } },
+    { "input": { "show": "trays", "values": [1, 2, 3] } },
+    { "input": { "show": "trays", "values": [2, 1, 5, 4, 3, 6] } },
+    { "input": { "show": "trays", "values": [4, 3, 2, 1] } }
+  ],
+  "solution": [
+    { "do": "set", "var": "want", "value": 1 },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "line_empty" } },
+      "body": [
+        { "do": "call", "call": "push" },
+        {
+          "do": "while",
+          "cond": {
+            "op": "and",
+            "a": { "not": { "call": "pile_empty" } },
+            "b": { "op": "==", "a": { "call": "top" }, "b": { "var": "want" } }
+          },
+          "body": [{ "do": "call", "call": "pop" }, { "do": "change", "var": "want", "by": 1 }]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 6, "steps": 62 },
+  "starter": []
+}

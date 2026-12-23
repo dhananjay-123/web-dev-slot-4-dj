@@ -23,12 +23,13 @@ Add an entry to `ops` in a world, such as `src/engine/worlds/row.ts`. Its `label
 
 ## Add a world
 
-For problems that don't fit a row of students, such as queues or maps:
+There are three: `row` (students in seats), `canteen` (a queue, a stack and a table) and `campus` (a map of rooms with a queue). For problems that fit none of them:
 
 1. Write the world in `src/engine/worlds/`, with tests, and add it to `worlds/index.ts`.
 2. Describe its levels in `src/levels/schema.ts`.
 3. Draw it in `src/components/scene/` and add it to `scene/index.ts`.
-4. Make a pack folder with `pack.json` and levels.
+4. On a map, only variables listed in `ROOM_VARIABLES` in `scene/campus.ts` are shown as signs. Others are shown as values.
+5. Make a pack folder with `pack.json` and levels.
 
 ## Safety limits
 

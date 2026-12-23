@@ -1,0 +1,61 @@
+{
+  "title": "Tray pile",
+  "concept": "Stack",
+  "difficulty": "easy",
+  "story": "Clean trays come out of the dishwasher in a line. You can put them on a pile, but only ever take the top one.",
+  "task": "Bring all trays to the table in the opposite order.",
+  "hints": [
+    "The tray you put on the pile last comes off first.",
+    "First loop: while the line is not empty, put the front on the pile.",
+    "Second loop: while the pile is not empty, take the top to the table."
+  ],
+  "lesson": {
+    "idea": "A stack is last in, first out. Whatever went on last is the first you get back.",
+    "time": "O(n)",
+    "spot": "You need the most recent thing first: undo, nested brackets, going back, or a function that calls itself.",
+    "trap": "Taking from an empty stack. In C++, top() or pop() on an empty stack can crash, so check empty() first.",
+    "quiz": [
+      {
+        "q": "You push 1, 2, 3 and pop once. What do you get?",
+        "options": ["1", "2", "3"],
+        "answer": 2,
+        "why": "3 went on last, so it comes off first."
+      },
+      {
+        "q": "Which of these works like a stack?",
+        "options": ["The undo button", "A ticket counter", "A printer’s waiting list"],
+        "answer": 0,
+        "why": "Undo takes back the latest action first."
+      },
+      {
+        "q": "What does one push or pop cost?",
+        "options": ["O(1)", "O(log n)", "O(n)"],
+        "answer": 0,
+        "why": "Only the top is touched, however big the stack is."
+      }
+    ]
+  },
+  "world": "canteen",
+  "blocks": ["while", "not", "repeat"],
+  "ops": ["push", "pop", "line_empty", "pile_empty"],
+  "goal": { "type": "order", "rule": "reversed" },
+  "tests": [
+    { "input": { "show": "trays", "values": [1, 2, 3, 4] } },
+    { "input": { "show": "trays", "values": [5] } },
+    { "input": { "show": "trays", "values": [7, 3, 9, 1, 6, 2] } }
+  ],
+  "solution": [
+    {
+      "do": "while",
+      "cond": { "not": { "call": "line_empty" } },
+      "body": [{ "do": "call", "call": "push" }]
+    },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "pile_empty" } },
+      "body": [{ "do": "call", "call": "pop" }]
+    }
+  ],
+  "stars": { "blocks": 4, "steps": 22 },
+  "starter": []
+}

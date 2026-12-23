@@ -1,7 +1,7 @@
 import { countBlocks, type Program } from "@/engine/ast";
-import { judge, stars } from "@/engine/judge";
-import { worlds } from "@/engine/worlds";
+import { stars } from "@/engine/judge";
 import { loadPacks } from "@/levels/load";
+import { judgeLevel } from "@/levels/play";
 import { needs } from "@/levels/needs";
 import { programSchema } from "@/levels/schema";
 import { pointsFor } from "@/lib/stats";
@@ -43,7 +43,7 @@ export function verify(slug: string, program: unknown): Verified | null {
   if (!level) return null;
   const parsed = programSchema.safeParse(program);
   if (!parsed.success || !allowed(parsed.data, level)) return null;
-  const result = judge(parsed.data, worlds[level.world], level.goal, level.tests);
+  const result = judgeLevel(level, parsed.data);
   if (!result.passed) return null;
   const earned = stars(result, level.stars);
   return { slug, stars: earned, points: pointsFor(level.difficulty, earned), blocks: result.blocks, steps: result.steps };

@@ -1,0 +1,65 @@
+{
+  "title": "Take turns",
+  "concept": "Round robin",
+  "difficulty": "medium",
+  "story": "Everyone wants a different number of scoops, shown on their sign. To be fair, each turn gives only one scoop.",
+  "task": "Give one scoop per turn. Whoever has enough goes to the table, the others to the back.",
+  "hints": [
+    "Give the front one scoop first, then look at their number.",
+    "If the number at the front = 0, they go to the table. Else, they go to the back.",
+    "Repeat while the line is not empty."
+  ],
+  "lesson": {
+    "idea": "Round robin: give everyone a small turn, and send whoever isn’t done to the back of the queue.",
+    "time": "O(total work)",
+    "spot": "Several jobs share one machine and nobody should wait too long. Operating systems share the processor this way.",
+    "trap": "Checking who is done before giving the turn, or forgetting to put unfinished jobs back.",
+    "quiz": [
+      {
+        "q": "Jobs need 3, 1 and 2 turns. Which one finishes first?",
+        "options": ["The one with 3", "The one with 1", "The one with 2"],
+        "answer": 1,
+        "why": "It gets its only turn in the first round."
+      },
+      {
+        "q": "How many turns are given in total for 3, 1 and 2?",
+        "options": ["3", "6", "9"],
+        "answer": 1,
+        "why": "Every turn does one unit of work: 3 + 1 + 2."
+      },
+      {
+        "q": "Why not finish each job before starting the next?",
+        "options": ["It would take more turns in total", "Short jobs could wait very long behind a long one"],
+        "answer": 1,
+        "why": "The total is the same, but waiting is shared fairly."
+      }
+    ]
+  },
+  "world": "canteen",
+  "blocks": ["while", "if_else", "compare", "not"],
+  "ops": ["scoop", "serve", "to_back", "front", "line_empty"],
+  "goal": { "type": "order", "rule": "take-turns" },
+  "tests": [
+    { "input": { "show": "people", "values": [2, 1, 3] } },
+    { "input": { "show": "people", "values": [1, 1, 1, 1] } },
+    { "input": { "show": "people", "values": [4, 2, 5, 1, 3] } },
+    { "input": { "show": "people", "values": [3] } }
+  ],
+  "solution": [
+    {
+      "do": "while",
+      "cond": { "not": { "call": "line_empty" } },
+      "body": [
+        { "do": "call", "call": "scoop" },
+        {
+          "do": "if",
+          "cond": { "op": "==", "a": { "call": "front" }, "b": 0 },
+          "then": [{ "do": "call", "call": "serve" }],
+          "else": [{ "do": "call", "call": "to_back" }]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 5, "steps": 84 },
+  "starter": []
+}

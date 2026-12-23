@@ -1,0 +1,91 @@
+{
+  "title": "Lights on",
+  "concept": "Flood fill",
+  "difficulty": "medium",
+  "story": "The power is back at the front door, and light can spread from room to room. Hedges block the way.",
+  "task": "Write 1 in every room you can reach from the door.",
+  "hints": [
+    "The first blocks are ready: the room with the door is lit and waits in the queue.",
+    "Inside the loop, count side from 1 to 4 and set next to the room on that side of here.",
+    "If room next is new: write 1 in it, and add it to the queue."
+  ],
+  "lesson": {
+    "idea": "Keep a queue of rooms to visit. Take one, mark its new neighbours, and add them to the queue.",
+    "time": "O(n)",
+    "spot": "Find everything connected to a start: the paint bucket, reachable places, or a group of friends.",
+    "trap": "Marking a room when you take it out instead of when you add it. Then it can be in the queue many times.",
+    "quiz": [
+      {
+        "q": "When should a room be marked as visited?",
+        "options": ["When it is added to the queue", "When it is taken out"],
+        "answer": 0,
+        "why": "Otherwise two neighbours can both add it."
+      },
+      {
+        "q": "What happens if you never mark rooms?",
+        "options": ["It is only slower", "It goes back and forth forever"],
+        "answer": 1,
+        "why": "Neighbours keep adding each other."
+      },
+      {
+        "q": "A grid with n cells and 4 sides each: how much work is it?",
+        "options": ["O(n)", "O(n²)", "O(4ⁿ)"],
+        "answer": 0,
+        "why": "Each cell is taken once and looks at 4 sides: about 4n steps."
+      }
+    ]
+  },
+  "world": "campus",
+  "blocks": ["count", "while", "if", "set", "var", "math", "not"],
+  "ops": ["write", "join", "take", "beside", "is_new", "door", "queue_empty"],
+  "vars": ["here", "side", "next"],
+  "goal": { "type": "reached" },
+  "tests": [
+    { "input": { "map": ["D.#.", "#...", "..#."] } },
+    { "input": { "map": ["..#", "#D#", "#.."] } },
+    { "input": { "map": [".....", ".###.", ".#D..", ".####", "....."] } },
+    { "input": { "map": ["D#.", "##.", "..."] } }
+  ],
+  "starter": [
+    { "do": "call", "call": "write", "args": [{ "call": "door", "args": [1] }, 1] },
+    { "do": "call", "call": "join", "args": [{ "call": "door", "args": [1] }] },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "queue_empty" } },
+      "body": [{ "do": "set", "var": "here", "value": { "call": "take" } }]
+    }
+  ],
+  "solution": [
+    { "do": "call", "call": "write", "args": [{ "call": "door", "args": [1] }, 1] },
+    { "do": "call", "call": "join", "args": [{ "call": "door", "args": [1] }] },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "queue_empty" } },
+      "body": [
+        { "do": "set", "var": "here", "value": { "call": "take" } },
+        {
+          "do": "count",
+          "var": "side",
+          "from": 1,
+          "to": 4,
+          "body": [
+            {
+              "do": "set",
+              "var": "next",
+              "value": { "call": "beside", "args": [{ "var": "side" }, { "var": "here" }] }
+            },
+            {
+              "do": "if",
+              "cond": { "call": "is_new", "args": [{ "var": "next" }] },
+              "then": [
+                { "do": "call", "call": "write", "args": [{ "var": "next" }, 1] },
+                { "do": "call", "call": "join", "args": [{ "var": "next" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 9, "steps": 240 }
+}

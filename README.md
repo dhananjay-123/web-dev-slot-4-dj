@@ -26,7 +26,7 @@ Many students in India clear a tough entrance exam and then get stuck on data st
 3. **Press Run.** The blocks are run step by step, and the characters on screen act out every move.
 4. **Pass the hidden tests.** If any test fails, the game replays the step where your logic went wrong.
 
-There are 13 levels. The first eight go from a single swap to selection sort. The next five are contest patterns with limits that slow answers don’t pass: running totals, two pointers, binary search, insertion sort and sliding window. Stacks, queues, BFS and shortest paths are planned.
+There are 22 levels. The first eight go from a single swap to selection sort. The next five are contest patterns with limits that slow answers don’t pass: running totals, two pointers, binary search, insertion sort and sliding window. Then come stacks and queues in the canteen, up to matching brackets, and breadth-first search on a campus map, up to counting islands. Weighted shortest paths are planned.
 
 ## Run it yourself
 

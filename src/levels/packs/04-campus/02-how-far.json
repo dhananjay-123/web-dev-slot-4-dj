@@ -1,0 +1,90 @@
+{
+  "title": "How far?",
+  "concept": "BFS",
+  "difficulty": "medium",
+  "story": "New students ask how many steps each room is from the door. Put the answer on every room.",
+  "task": "Write in each room its smallest number of steps from the door.",
+  "hints": [
+    "The door’s room is 0 steps away. Write that first, and add it to the queue.",
+    "A new neighbour is one step further than here: number in room here, plus 1.",
+    "The rest works like “Lights on”."
+  ],
+  "lesson": {
+    "idea": "BFS explores in rings: first everything 1 step away, then 2 steps. The first visit is the shortest way.",
+    "time": "O(V + E)",
+    "spot": "The fewest steps or moves, where every step costs the same. Mazes, word ladders and knight moves are classics.",
+    "trap": "Using BFS when steps have different costs. Then you need Dijkstra. With a stack instead of a queue, the distances are wrong.",
+    "quiz": [
+      {
+        "q": "Why does BFS find the shortest way?",
+        "options": ["It tries all ways", "It visits rooms in order of distance"],
+        "answer": 1,
+        "why": "All rooms at distance 2 are taken before any at distance 3."
+      },
+      {
+        "q": "Some roads take longer than others. Which algorithm fits?",
+        "options": ["BFS", "Dijkstra", "Bubble sort"],
+        "answer": 1,
+        "why": "BFS counts steps, not costs."
+      },
+      {
+        "q": "In O(V + E), what is E?",
+        "options": ["The number of nodes", "The number of connections", "The number of exits"],
+        "answer": 1,
+        "why": "V counts nodes and E edges. BFS looks at each only a fixed number of times."
+      }
+    ]
+  },
+  "world": "campus",
+  "blocks": ["count", "while", "if", "set", "var", "math", "not"],
+  "ops": ["write", "join", "take", "beside", "is_new", "number_in", "door", "queue_empty"],
+  "vars": ["here", "side", "next"],
+  "goal": { "type": "distances" },
+  "tests": [
+    { "input": { "map": ["D...", ".##.", "...."] } },
+    { "input": { "map": ["...", ".D.", "..."] } },
+    { "input": { "map": ["D.#..", "#.#.#", "#....", "##.#."] } },
+    { "input": { "map": [".#...", ".#.#.", "D..#."] } }
+  ],
+  "solution": [
+    { "do": "call", "call": "write", "args": [{ "call": "door", "args": [1] }, 0] },
+    { "do": "call", "call": "join", "args": [{ "call": "door", "args": [1] }] },
+    {
+      "do": "while",
+      "cond": { "not": { "call": "queue_empty" } },
+      "body": [
+        { "do": "set", "var": "here", "value": { "call": "take" } },
+        {
+          "do": "count",
+          "var": "side",
+          "from": 1,
+          "to": 4,
+          "body": [
+            {
+              "do": "set",
+              "var": "next",
+              "value": { "call": "beside", "args": [{ "var": "side" }, { "var": "here" }] }
+            },
+            {
+              "do": "if",
+              "cond": { "call": "is_new", "args": [{ "var": "next" }] },
+              "then": [
+                {
+                  "do": "call",
+                  "call": "write",
+                  "args": [
+                    { "var": "next" },
+                    { "op": "+", "a": { "call": "number_in", "args": [{ "var": "here" }] }, "b": 1 }
+                  ]
+                },
+                { "do": "call", "call": "join", "args": [{ "var": "next" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stars": { "blocks": 9, "steps": 350 },
+  "starter": []
+}

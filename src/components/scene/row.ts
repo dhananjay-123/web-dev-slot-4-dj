@@ -1,14 +1,10 @@
 import type { RowState, Student } from "@/engine/worlds/row";
-import { box, label, MATERIALS, materialTile, mysteryTile, outdoors, PERSON, person, tower } from "./art";
+import { arrow, box, confetti, dust, ease, label, MATERIALS, materialTile, mix, mysteryTile, outdoors, PERSON, person, poster, totalsBar, tower } from "./art";
 import type { Scene, SceneFrame } from "./types";
 
 const GROUND = 34;
 /** Student, number tag and room to jump, above the tallest tower. */
 const HEADROOM = PERSON.height + 26;
-const CONFETTI = ["#ff9c7d", "#f6d17d", "#8be2ac", "#83dce7", "#c4a7ff", "#ffffff"];
-
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** 0 for the smallest number in the row, 1 for the next one, and so on. */
 function ranks(seats: readonly Student[]): Map<number, number> {
@@ -53,12 +49,7 @@ export const rowScene: Scene<RowState> = {
     for (const [name, value] of Object.entries(frame?.vars ?? {})) {
       if (value >= 1 && value <= n) signs.set(value - 1, [...(signs.get(value - 1) ?? []), name]);
     }
-    // Totals and other values that aren't a seat are shown at the top.
-    totals.forEach(([name, value], k) => {
-      const x = w / 2 + (k - (totals.length - 1) / 2) * 56;
-      label(ctx, name, x - 11, 9, { bg: "#c4a7ff", color: "#1d1633", font });
-      label(ctx, String(value), x + 15, 9, { bg: "#ffffff", color: "#1b2226", font });
-    });
+    totalsBar(ctx, w / 2, 9, totals, font);
     for (let i = 0; i < n; i++) {
       label(ctx, String(i + 1), middle(i), ground + 12, { color: "#fff6dc", font });
       const names = signs.get(i);
@@ -103,39 +94,3 @@ export const rowScene: Scene<RowState> = {
     if (mood === "win") confetti(ctx, w, h, moodTime);
   },
 };
-
-function poster(ctx: CanvasRenderingContext2D, x: number, title: string, target: number, font: string) {
-  box(ctx, x, 5, 44, 28, "#1d2a2e");
-  box(ctx, x + 1, 6, 42, 26, "#e8c98f");
-  box(ctx, x + 1, 6, 42, 1, "#fff0cc");
-  label(ctx, title, x + 22, 13, { color: "#5a3414", font });
-  label(ctx, String(target), x + 22, 24, { bg: "#ffffff", color: "#1b2226", font });
-}
-
-function arrow(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  box(ctx, x - 3, y - 6, 6, 5, "#1d2a2e");
-  box(ctx, x - 5, y - 2, 10, 3, "#1d2a2e");
-  box(ctx, x - 3, y, 6, 3, "#1d2a2e");
-  box(ctx, x - 2, y - 5, 4, 5, "#f6d17d");
-  box(ctx, x - 4, y - 1, 8, 1, "#f6d17d");
-  box(ctx, x - 2, y, 4, 2, "#f6d17d");
-}
-
-function dust(ctx: CanvasRenderingContext2D, x: number, y: number, time: number) {
-  if (time > 0.8) return;
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI;
-    const d = 6 + time * 26;
-    const size = Math.max(1, Math.round(4 - time * 4));
-    box(ctx, x + Math.cos(a) * d, y - Math.sin(a) * d * 0.7, size, size, i % 2 ? "#d9cdb8" : "#a08c74");
-  }
-}
-
-function confetti(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  if (time > 4) return;
-  for (let i = 0; i < 46; i++) {
-    const x = (i * 53.7) % w;
-    const y = -10 - ((i * 29) % 60) + time * (42 + (i % 5) * 9);
-    if (y < h) box(ctx, x + Math.sin(time * 3 + i) * 4, y, 3, 3, CONFETTI[i % CONFETTI.length]);
-  }
-}

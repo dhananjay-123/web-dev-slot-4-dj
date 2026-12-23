@@ -50,7 +50,7 @@ create table public.events (
   slug text not null unique check (slug ~ '^[a-z0-9-]{3,50}$'),
   title text not null check (length(title) between 3 and 60),
   blurb text not null check (length(blurb) between 3 and 400),
-  level_slugs text[] not null check (cardinality(level_slugs) between 1 and 20),
+  level_slugs text[] not null check (cardinality(level_slugs) between 1 and 100),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   published boolean not null default false,
