@@ -37,4 +37,5 @@ Thumbs.db
 # personal agent files (shared ones in .claude/ are committed)
 .claude/settings.local.json
 .claude/worktrees/
+.claude/local/
 CLAUDE.local.md
